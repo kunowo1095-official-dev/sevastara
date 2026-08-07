@@ -1,0 +1,796 @@
+import React, { useState, useEffect } from 'react';
+import { DatabaseService } from '../services/database';
+import { 
+  Lock, 
+  User, 
+  LogOut, 
+  Trash2, 
+  PlusCircle, 
+  MessageSquare, 
+  HelpCircle, 
+  Calendar, 
+  BookOpen,
+  Activity,
+  CheckCircle,
+  FileText,
+  UserCheck,
+  RefreshCw,
+  AlertTriangle
+} from 'lucide-react';
+
+export default function AdminPanel() {
+  const [admin, setAdmin] = useState({ loggedIn: false, email: null });
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState('forum'); // forum, pertanyaan, webinar, edukasi, sistem
+
+  // Dynamic Data States
+  const [forumPosts, setForumPosts] = useState([]);
+  const [questions, setQuestions] = useState([]);
+  const [webinars, setWebinars] = useState([]);
+  const [eduArticles, setEduArticles] = useState([]);
+  const [loadingData, setLoadingData] = useState(false);
+
+  // Form States - Create Webinar
+  const [webinarTitle, setWebinarTitle] = useState('');
+  const [webinarDate, setWebinarDate] = useState('');
+  const [webinarTime, setWebinarTime] = useState('');
+  const [webinarSpeaker, setWebinarSpeaker] = useState('');
+  const [webinarLink, setWebinarLink] = useState('');
+  const [webinarType, setWebinarType] = useState('Online via Zoom Meeting');
+  const [webinarDesc, setWebinarDesc] = useState('');
+
+  // Form States - Answer Question
+  const [answers, setAnswers] = useState({}); // { [qId]: { answerText, answeredBy } }
+
+  // Form States - Edit Edu Article
+  const [editArticleId, setEditArticleId] = useState(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editSubtitle, setEditSubtitle] = useState('');
+  const [editCategory, setEditCategory] = useState('');
+  const [editContent, setEditContent] = useState('');
+
+  // Action status feedbacks
+  const [actionSuccess, setActionSuccess] = useState('');
+
+  // Subscribe to Admin Auth status
+  useEffect(() => {
+    DatabaseService.init();
+    const unsubscribe = DatabaseService.checkAdminStatus((adminData) => {
+      setAdmin(adminData);
+      if (adminData.loggedIn) {
+        fetchAdminData();
+      }
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const fetchAdminData = async () => {
+    setLoadingData(true);
+    try {
+      const posts = await DatabaseService.getForumPosts();
+      const qList = await DatabaseService.getQuestions();
+      const webList = await DatabaseService.getWebinars();
+      const articles = await DatabaseService.getEducation();
+      
+      setForumPosts(posts);
+      setQuestions(qList);
+      setWebinars(webList);
+      setEduArticles(articles);
+    } catch (err) {
+      console.error("Gagal memuat data admin:", err);
+    } finally {
+      setLoadingData(false);
+    }
+  };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoginError('');
+    setLoginLoading(true);
+
+    if (email.trim() === '' || password.trim() === '') {
+      setLoginError('Email dan password harus diisi.');
+      setLoginLoading(false);
+      return;
+    }
+
+    try {
+      await DatabaseService.loginAdmin(email, password);
+      // Auth change listener will trigger setAdmin and fetchAdminData
+    } catch (err) {
+      setLoginError(err.message || 'Login gagal. Email atau password salah.');
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await DatabaseService.logoutAdmin();
+      setAdmin({ loggedIn: false, email: null });
+      setActionSuccess('');
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // 1. DELETE FORUM POST
+  const handleDeletePost = async (postId) => {
+    if (window.confirm("Apakah Anda yakin ingin menghapus postingan forum ini?")) {
+      try {
+        await DatabaseService.deleteForumPost(postId);
+        showFeedback("Postingan forum berhasil dihapus.");
+        fetchAdminData();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  };
+
+  // 2. ANSWER QUESTION
+  const handleAnswerSubmit = async (e, qId) => {
+    e.preventDefault();
+    const qAnswer = answers[qId] || { answerText: '', answeredBy: 'Radithya Harssya Arkananta (Ketua SEVASTARA)' };
+
+    if (!qAnswer.answerText || qAnswer.answerText.trim() === '') {
+      alert("Isi jawaban tidak boleh kosong.");
+      return;
+    }
+
+    try {
+      await DatabaseService.answerQuestion(qId, qAnswer.answerText, qAnswer.answeredBy);
+      showFeedback("Pertanyaan berhasil dijawab.");
+      // Clear specific question input state
+      setAnswers({
+        ...answers,
+        [qId]: { answerText: '', answeredBy: 'Radithya Harssya Arkananta (Ketua SEVASTARA)' }
+      });
+      fetchAdminData();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleAnswerChange = (qId, field, value) => {
+    setAnswers({
+      ...answers,
+      [qId]: {
+        ...(answers[qId] || { answerText: '', answeredBy: 'Radithya Harssya Arkananta (Ketua SEVASTARA)' }),
+        [field]: value
+      }
+    });
+  };
+
+  const handleDeleteQuestion = async (qId) => {
+    if (window.confirm("Apakah Anda yakin ingin menghapus pertanyaan ini?")) {
+      try {
+        await DatabaseService.deleteQuestion(qId);
+        showFeedback("Pertanyaan berhasil dihapus.");
+        fetchAdminData();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  };
+
+  // 3. CREATE WEBINAR
+  const handleCreateWebinar = async (e) => {
+    e.preventDefault();
+    if (!webinarTitle || !webinarDate || !webinarTime || !webinarSpeaker || !webinarLink) {
+      alert("Harap isi semua kolom wajib webinar.");
+      return;
+    }
+
+    try {
+      await DatabaseService.createWebinar(
+        webinarTitle,
+        webinarDate,
+        webinarTime,
+        webinarSpeaker,
+        webinarLink,
+        webinarType,
+        webinarDesc
+      );
+      showFeedback("Jadwal webinar baru berhasil diterbitkan!");
+      setWebinarTitle('');
+      setWebinarDate('');
+      setWebinarTime('');
+      setWebinarSpeaker('');
+      setWebinarLink('');
+      setWebinarDesc('');
+      fetchAdminData();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleDeleteWebinar = async (webinarId) => {
+    if (window.confirm("Apakah Anda yakin ingin menghapus webinar ini beserta seluruh daftar RSVPs?")) {
+      try {
+        await DatabaseService.deleteWebinar(webinarId);
+        showFeedback("Webinar berhasil dihapus.");
+        fetchAdminData();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  };
+
+  // 4. EDIT EDUCATION ARTICLE
+  const handleStartEditArticle = (article) => {
+    setEditArticleId(article.id);
+    setEditTitle(article.title);
+    setEditSubtitle(article.subtitle);
+    setEditCategory(article.category);
+    setEditContent(article.content);
+  };
+
+  const handleCancelEditArticle = () => {
+    setEditArticleId(null);
+  };
+
+  const handleUpdateArticle = async (e) => {
+    e.preventDefault();
+    try {
+      await DatabaseService.updateEducation(editArticleId, editTitle, editSubtitle, editCategory, editContent);
+      showFeedback("Materi edukasi berhasil diperbarui!");
+      setEditArticleId(null);
+      fetchAdminData();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleDbReset = () => {
+    if (window.confirm("⚠️ PERINGATAN: Tindakan ini akan menghapus semua postingan forum, pendaftar webinar, dan pertanyaan baru, lalu mengembalikan data ke kondisi demo awal. Lanjutkan?")) {
+      DatabaseService.resetDatabase();
+    }
+  };
+
+  const showFeedback = (msg) => {
+    setActionSuccess(msg);
+    setTimeout(() => setActionSuccess(''), 5000);
+  };
+
+  // --- RENDERING ADMIN LOGIN ---
+  if (!admin.loggedIn) {
+    return (
+      <div className="page-wrapper animate-fade-in login-page-bg">
+        <div className="login-card-container">
+          <div className="login-card animate-fade-in-up">
+            <div className="login-logo-header">
+              <svg viewBox="0 0 100 100" className="login-logo-svg">
+                <linearGradient id="loginGradIcon" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="var(--primary)" />
+                  <stop offset="100%" stopColor="var(--secondary)" />
+                </linearGradient>
+                <path d="M20 50 C20 75, 80 75, 80 50 C80 65, 20 65, 20 50 Z" fill="url(#loginGradIcon)" opacity="0.6"/>
+                <polygon points="50,15 57,38 80,38 62,52 69,75 50,60 31,75 38,52 20,38 43,38" fill="url(#loginGradIcon)"/>
+              </svg>
+              <h3>SEVASTARA</h3>
+              <span>Panel Kontrol Admin</span>
+            </div>
+
+            {loginError && (
+              <div className="alert-box alert-error">
+                <AlertTriangle size={18} />
+                <span>{loginError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleLogin} className="styled-form">
+              <div className="form-group">
+                <label>Email Admin</label>
+                <div className="input-icon-group">
+                  <User size={16} className="input-icon" />
+                  <input 
+                    type="email" 
+                    placeholder="Contoh: admin@sevastara.org" 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label>Sandi Panel</label>
+                <div className="input-icon-group">
+                  <Lock size={16} className="input-icon" />
+                  <input 
+                    type="password" 
+                    placeholder="Masukkan sandi..." 
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <button type="submit" className="btn btn-primary btn-full-width" disabled={loginLoading}>
+                {loginLoading ? 'Memverifikasi...' : 'Masuk Panel Admin'}
+              </button>
+            </form>
+
+            <div className="login-mode-note">
+              <p>💡 <strong>Info Demo:</strong> Jika Firebase belum dikonfigurasi, masuk menggunakan email <code>admin@sevastara.org</code> dan sandi <code>sevastara2026</code>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // --- RENDERING ADMIN DASHBOARD (LOGGED IN) ---
+  return (
+    <div className="page-wrapper animate-fade-in">
+      <header className="page-header-banner admin-header">
+        <div className="container admin-header-content">
+          <div>
+            <h1 className="page-title">Panel Admin SEVASTARA</h1>
+            <p className="page-subtitle">Terhubung sebagai: <strong>{admin.email}</strong> {DatabaseService.isFirebase() ? '(Cloud Mode)' : '(Demo Mode)'}</p>
+          </div>
+          <button onClick={handleLogout} className="btn btn-danger-pill">
+            <LogOut size={16} />
+            <span>Keluar</span>
+          </button>
+        </div>
+      </header>
+
+      <section className="admin-body-section section-padding">
+        <div className="container">
+          
+          {actionSuccess && (
+            <div className="alert-box alert-success animate-fade-in" style={{ marginBottom: '24px' }}>
+              <CheckCircle size={18} />
+              <span>{actionSuccess}</span>
+            </div>
+          )}
+
+          {/* Quick Metrics Summary Cards */}
+          <div className="admin-metrics-grid">
+            <div className="metric-card bg-card border-left-primary">
+              <span className="metric-title">Postingan Forum</span>
+              <span className="metric-value">{forumPosts.length}</span>
+              <span className="metric-desc">Cerita anonim remaja</span>
+            </div>
+            <div className="metric-card bg-card border-left-warning">
+              <span className="metric-title">Pertanyaan Menunggu</span>
+              <span className="metric-value">{questions.filter(q => q.status === 'menunggu').length}</span>
+              <span className="metric-desc">Butuh respons konselor</span>
+            </div>
+            <div className="metric-card bg-card border-left-accent">
+              <span className="metric-title">Total Webinar</span>
+              <span className="metric-value">{webinars.length}</span>
+              <span className="metric-desc">Jadwal seminar diterbitkan</span>
+            </div>
+            <div className="metric-card bg-card border-left-purple">
+              <span className="metric-title">Total Pendaftar RSVP</span>
+              <span className="metric-value">
+                {webinars.reduce((sum, w) => sum + (w.rsvps ? w.rsvps.length : 0), 0)}
+              </span>
+              <span className="metric-desc">Remaja mengikuti webinar</span>
+            </div>
+          </div>
+
+          <div className="admin-dashboard-layout">
+            
+            {/* Dashboard Tabs Sidebar */}
+            <aside className="admin-tabs-sidebar">
+              <button 
+                onClick={() => { setActiveTab('forum'); setActionSuccess(''); }}
+                className={`admin-tab-btn ${activeTab === 'forum' ? 'active' : ''}`}
+              >
+                <MessageSquare size={18} />
+                <span>Kelola Forum Anonim</span>
+              </button>
+              <button 
+                onClick={() => { setActiveTab('pertanyaan'); setActionSuccess(''); }}
+                className={`admin-tab-btn ${activeTab === 'pertanyaan' ? 'active' : ''}`}
+              >
+                <HelpCircle size={18} />
+                <span>Jawab Pertanyaan</span>
+              </button>
+              <button 
+                onClick={() => { setActiveTab('webinar'); setActionSuccess(''); }}
+                className={`admin-tab-btn ${activeTab === 'webinar' ? 'active' : ''}`}
+              >
+                <Calendar size={18} />
+                <span>Kelola Webinar</span>
+              </button>
+              <button 
+                onClick={() => { setActiveTab('edukasi'); setActionSuccess(''); }}
+                className={`admin-tab-btn ${activeTab === 'edukasi' ? 'active' : ''}`}
+              >
+                <BookOpen size={18} />
+                <span>Konten Edukasi</span>
+              </button>
+              <button 
+                onClick={() => { setActiveTab('sistem'); setActionSuccess(''); }}
+                className={`admin-tab-btn ${activeTab === 'sistem' ? 'active' : ''}`}
+              >
+                <Activity size={18} />
+                <span>Pengaturan Sistem</span>
+              </button>
+            </aside>
+
+            {/* Dashboard Content Panel */}
+            <main className="admin-content-panel bg-card">
+              {loadingData ? (
+                <div className="loading-state-container">
+                  <RefreshCw className="animate-spin text-primary" size={32} />
+                  <p>Sinkronisasi data...</p>
+                </div>
+              ) : (
+                <>
+                  {/* --- TAB 1: MANAGE FORUM --- */}
+                  {activeTab === 'forum' && (
+                    <div className="admin-tab-content">
+                      <h3 className="admin-panel-title">Moderasi Forum Anonim</h3>
+                      <p className="admin-panel-subtitle">Hapus postingan yang berisi kata kotor, spam iklan, atau perundungan personal.</p>
+                      
+                      {forumPosts.length === 0 ? (
+                        <p className="no-data-text">Belum ada postingan forum.</p>
+                      ) : (
+                        <div className="admin-table-wrapper">
+                          <table className="admin-table">
+                            <thead>
+                              <tr>
+                                <th>Penulis</th>
+                                <th>Judul Cerita</th>
+                                <th>Kategori</th>
+                                <th>Dukungan (Likes)</th>
+                                <th>Aksi</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {forumPosts.map(post => (
+                                <tr key={post.id}>
+                                  <td><strong>{post.author}</strong></td>
+                                  <td>{post.title}</td>
+                                  <td><span className="table-badge">{post.category}</span></td>
+                                  <td>👍 {post.likes || 0}</td>
+                                  <td>
+                                    <button 
+                                      onClick={() => handleDeletePost(post.id)}
+                                      className="btn-danger-sm"
+                                      title="Hapus Postingan"
+                                    >
+                                      <Trash2 size={14} />
+                                      <span>Hapus</span>
+                                    </button>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* --- TAB 2: ANSWER QUESTIONS --- */}
+                  {activeTab === 'pertanyaan' && (
+                    <div className="admin-tab-content">
+                      <h3 className="admin-panel-title">Tanya Jawab Konselor</h3>
+                      <p className="admin-panel-subtitle">Berikan tanggapan yang bijak, mengayomi, dan ilmiah untuk pertanyaan remaja.</p>
+                      
+                      {questions.length === 0 ? (
+                        <p className="no-data-text">Belum ada pertanyaan terkirim.</p>
+                      ) : (
+                        <div className="admin-questions-moderation-list">
+                          {questions.map(q => {
+                            const answerData = answers[q.id] || { 
+                              answerText: '', 
+                              answeredBy: 'Radithya Harssya Arkananta (Ketua SEVASTARA)' 
+                            };
+                            return (
+                              <div key={q.id} className="admin-q-moderation-card">
+                                <div className="admin-q-card-header">
+                                  <span className={`table-badge ${q.status === 'dijawab' ? 'bg-success' : 'bg-warning'}`}>
+                                    {q.status === 'dijawab' ? 'Terjawab' : 'Menunggu Jawaban'}
+                                  </span>
+                                  <span className="text-muted text-sm">{q.category} | Oleh: {q.author}</span>
+                                </div>
+
+                                <p className="admin-q-text">"{q.questionText}"</p>
+
+                                {q.status === 'menunggu' ? (
+                                  <form onSubmit={(e) => handleAnswerSubmit(e, q.id)} className="admin-q-answer-form">
+                                    <div className="form-group">
+                                      <label className="text-sm font-bold">Jawaban Konselor:</label>
+                                      <textarea 
+                                        rows="3"
+                                        placeholder="Tuliskan jawaban konselor remaja..."
+                                        value={answerData.answerText}
+                                        onChange={(e) => handleAnswerChange(q.id, 'answerText', e.target.value)}
+                                        required
+                                      ></textarea>
+                                    </div>
+                                    <div className="form-group-row">
+                                      <div className="form-group flex-2">
+                                        <label className="text-sm font-bold">Nama Narasumber/Penjawab:</label>
+                                        <select 
+                                          value={answerData.answeredBy}
+                                          onChange={(e) => handleAnswerChange(q.id, 'answeredBy', e.target.value)}
+                                        >
+                                          <option value="Radithya Harssya Arkananta (Ketua SEVASTARA)">Radithya Harssya A. (Ketua)</option>
+                                          <option value="Sahel Azhaire Arkey (Tim SEVASTARA)">Sahel Azhaire A. (Humas)</option>
+                                          <option value="Kayyisah Nacita Suryaman (Tim SEVASTARA)">Kayyisah Nacita S. (Psikologi)</option>
+                                          <option value="Rafqa Abyan Al Ghifari (Tim SEVASTARA)">Rafqa Abyan Al G. (Teknologi)</option>
+                                          <option value="Mirza Azora Tama (Tim SEVASTARA)">Mirza Azora T. (UI/UX)</option>
+                                        </select>
+                                      </div>
+                                      <div className="form-submit-cell">
+                                        <button type="submit" className="btn btn-primary btn-sm btn-full-width">
+                                          <span>Kirim Jawaban</span>
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </form>
+                                ) : (
+                                  <div className="admin-q-existing-answer">
+                                    <p className="answered-by-indicator">Dijawab oleh: <strong>{q.answeredBy}</strong></p>
+                                    <p className="answer-para">"{q.answerText}"</p>
+                                  </div>
+                                )}
+                                
+                                <div className="admin-q-actions">
+                                  <button 
+                                    onClick={() => handleDeleteQuestion(q.id)}
+                                    className="btn-danger-sm"
+                                  >
+                                    <Trash2 size={12} />
+                                    <span>Hapus Pertanyaan</span>
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* --- TAB 3: MANAGE WEBINARS --- */}
+                  {activeTab === 'webinar' && (
+                    <div className="admin-tab-content">
+                      <h3 className="admin-panel-title">Kelola & Terbitkan Webinar</h3>
+                      <p className="admin-panel-subtitle">Terbitkan agenda acara penyuluhan baru dan lihat daftar email pendaftar RSVP.</p>
+
+                      {/* Webinar creation form */}
+                      <form onSubmit={handleCreateWebinar} className="styled-form admin-form-card" style={{ marginBottom: '32px' }}>
+                        <h4>Buat Jadwal Webinar Baru</h4>
+                        <div className="form-group-row">
+                          <div className="form-group flex-2">
+                            <label>Judul Webinar <span className="req">*</span></label>
+                            <input 
+                              type="text" 
+                              placeholder="Contoh: Mengatasi Peer Pressure di Circle Sekolah" 
+                              value={webinarTitle}
+                              onChange={(e) => setWebinarTitle(e.target.value)}
+                              required
+                            />
+                          </div>
+                          <div className="form-group flex-1">
+                            <label>Metode/Lokasi <span className="req">*</span></label>
+                            <input 
+                              type="text" 
+                              placeholder="Contoh: Online via Zoom / Aula Sekolah" 
+                              value={webinarType}
+                              onChange={(e) => setWebinarType(e.target.value)}
+                              required
+                            />
+                          </div>
+                        </div>
+
+                        <div className="form-group-row">
+                          <div className="form-group">
+                            <label>Tanggal <span className="req">*</span></label>
+                            <input 
+                              type="date" 
+                              value={webinarDate}
+                              onChange={(e) => setWebinarDate(e.target.value)}
+                              required
+                            />
+                          </div>
+                          <div className="form-group">
+                            <label>Jam Pelaksanaan <span className="req">*</span></label>
+                            <input 
+                              type="text" 
+                              placeholder="Contoh: 14:00 - 16:00 WIB"
+                              value={webinarTime}
+                              onChange={(e) => setWebinarTime(e.target.value)}
+                              required
+                            />
+                          </div>
+                          <div className="form-group flex-1">
+                            <label>Narasumber <span className="req">*</span></label>
+                            <input 
+                              type="text" 
+                              placeholder="Contoh: Kak Seto / Psikolog"
+                              value={webinarSpeaker}
+                              onChange={(e) => setWebinarSpeaker(e.target.value)}
+                              required
+                            />
+                          </div>
+                        </div>
+
+                        <div className="form-group-row">
+                          <div className="form-group flex-2">
+                            <label>Link Zoom Meeting / Registrasi <span className="req">*</span></label>
+                            <input 
+                              type="url" 
+                              placeholder="https://zoom.us/j/..."
+                              value={webinarLink}
+                              onChange={(e) => setWebinarLink(e.target.value)}
+                              required
+                            />
+                          </div>
+                          <div className="form-group flex-2">
+                            <label>Deskripsi Acara</label>
+                            <input 
+                              type="text" 
+                              placeholder="Detail materi webinar secara singkat..." 
+                              value={webinarDesc}
+                              onChange={(e) => setWebinarDesc(e.target.value)}
+                            />
+                          </div>
+                          <div className="form-submit-cell" style={{ display: 'flex', alignItems: 'flex-end' }}>
+                            <button type="submit" className="btn btn-primary btn-full-width">
+                              <PlusCircle size={16} />
+                              <span>Rilis Jadwal</span>
+                            </button>
+                          </div>
+                        </div>
+                      </form>
+
+                      {/* Webinars management lists */}
+                      <h4>Daftar Webinar Aktif & RSVP Pendaftar</h4>
+                      {webinars.length === 0 ? (
+                        <p className="no-data-text">Belum ada webinar dijadwalkan.</p>
+                      ) : (
+                        <div className="admin-webinar-moderation-list">
+                          {webinars.map(web => (
+                            <div key={web.id} className="admin-webinar-moderation-card bg-gradient-soft">
+                              <div className="admin-web-card-header">
+                                <h5>{web.title}</h5>
+                                <button 
+                                  onClick={() => handleDeleteWebinar(web.id)} 
+                                  className="btn-danger-sm-pill"
+                                >
+                                  Hapus Webinar
+                                </button>
+                              </div>
+                              <p className="web-meta-sm">📅 {web.date} | 🕒 {web.time} | 🎤 {web.speaker}</p>
+                              
+                              <div className="web-rsvps-subpanel">
+                                <h6>👥 Daftar Hadir RSVP ({web.rsvps ? web.rsvps.length : 0} Pendaftar):</h6>
+                                {(!web.rsvps || web.rsvps.length === 0) ? (
+                                  <p className="no-rsvp-text">Belum ada pendaftar manual (Simulasi default: +15).</p>
+                                ) : (
+                                  <ul className="rsvp-email-list">
+                                    {web.rsvps.map((r, rIdx) => (
+                                      <li key={rIdx}>
+                                        <span>• <strong>{r.name}</strong> ({r.email})</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* --- TAB 4: MANAGE EDUCATION CONTENT --- */}
+                  {activeTab === 'edukasi' && (
+                    <div className="admin-tab-content">
+                      <h3 className="admin-panel-title">Kelola Konten Edukasi</h3>
+                      <p className="admin-panel-subtitle">Edit atau perbarui tulisan kampanye sosial yang tampil di halaman Edukasi.</p>
+
+                      {editArticleId ? (
+                        <form onSubmit={handleUpdateArticle} className="styled-form admin-form-card animate-fade-in">
+                          <h4>Edit Artikel: {editTitle}</h4>
+                          <div className="form-group-row">
+                            <div className="form-group flex-2">
+                              <label>Judul Artikel</label>
+                              <input 
+                                type="text" 
+                                value={editTitle}
+                                onChange={(e) => setEditTitle(e.target.value)}
+                                required
+                              />
+                            </div>
+                            <div className="form-group flex-1">
+                              <label>Kategori</label>
+                              <input 
+                                type="text" 
+                                value={editCategory}
+                                onChange={(e) => setEditCategory(e.target.value)}
+                                required
+                              />
+                            </div>
+                          </div>
+                          
+                          <div className="form-group">
+                            <label>Subtitle / Kutipan Ringkas</label>
+                            <input 
+                              type="text" 
+                              value={editSubtitle}
+                              onChange={(e) => setEditSubtitle(e.target.value)}
+                              required
+                            />
+                          </div>
+
+                          <div className="form-group">
+                            <label>Konten Artikel (Format HTML didukung)</label>
+                            <textarea 
+                              rows="12"
+                              value={editContent}
+                              onChange={(e) => setEditContent(e.target.value)}
+                              required
+                            ></textarea>
+                          </div>
+
+                          <div className="form-group-row" style={{ marginTop: '16px' }}>
+                            <button type="submit" className="btn btn-primary">Simpan Perubahan</button>
+                            <button type="button" onClick={handleCancelEditArticle} className="btn btn-secondary">Batal</button>
+                          </div>
+                        </form>
+                      ) : (
+                        <div className="admin-edu-articles-list">
+                          {eduArticles.map(art => (
+                            <div key={art.id} className="admin-edu-article-row bg-gradient-soft">
+                              <div className="edu-art-meta">
+                                <h5>{art.title}</h5>
+                                <span>Kategori: {art.category}</span>
+                              </div>
+                              <button 
+                                onClick={() => handleStartEditArticle(art)}
+                                className="btn btn-secondary"
+                              >
+                                Edit Konten
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* --- TAB 5: SYSTEM CONFIGURATION --- */}
+                  {activeTab === 'sistem' && (
+                    <div className="admin-tab-content">
+                      <h3 className="admin-panel-title">Konfigurasi & Pengaturan Sistem</h3>
+                      <p className="admin-panel-subtitle">Menu perawatan database lokal untuk mempermudah demonstrasi ulang.</p>
+
+                      <div className="system-actions-wrapper bg-gradient-soft">
+                        <div className="system-action-row">
+                          <div className="sys-act-info">
+                            <h5>Kembalikan Database ke Setelan Awal</h5>
+                            <p>Tindakan ini akan menghapus seluruh data yang dimodifikasi di LocalStorage, lalu mengembalikan data tiruan awal (Webinar Kak Seto, curhatan default) agar website siap didemokan kembali dari awal.</p>
+                          </div>
+                          <button onClick={handleDbReset} className="btn btn-danger">
+                            <RefreshCw size={16} />
+                            <span>Reset Database</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+            </main>
+          </div>
+
+        </div>
+      </section>
+    </div>
+  );
+}

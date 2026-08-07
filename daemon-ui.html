@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEVASTARA - Panel Kontrol Server</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@400;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --secondary: #06b6d4;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+    }
+
+    .header-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+    }
+
+    .brand-title {
+      font-size: 2.2rem;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -1px;
+    }
+
+    .tagline {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    /* Status & Controls Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 32px;
+      margin-bottom: 32px;
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-card, .instructions-card {
+      background-color: var(--bg-card);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      padding: 32px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    .status-section {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .status-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 24px;
+      border-radius: 9999px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 8px;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .status-badge::before {
+      content: '';
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Badge States */
+    .status-running {
+      background-color: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .status-running::before {
+      background-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: pulse 1.5s infinite;
+    }
+
+    .status-stopped {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .status-stopped::before {
+      background-color: var(--danger);
+    }
+
+    .status-error {
+      background-color: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .status-error::before {
+      background-color: var(--warning);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .info-list {
+      margin-bottom: 28px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      font-size: 0.85rem;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .info-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .info-label {
+      color: var(--text-muted);
+    }
+
+    .info-value {
+      font-weight: 600;
+    }
+
+    /* Actions Panel */
+    .actions-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .btn-success {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background-color: #0d9668;
+      transform: translateY(-2px);
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: #dc2626;
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Terminal Console */
+    .terminal-card {
+      background-color: #0b0f19;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      margin-bottom: 32px;
+    }
+
+    .terminal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .terminal-title {
+      font-size: 0.9rem;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .terminal-indicators {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot-red { background-color: #ff5f56; }
+    .dot-yellow { background-color: #ffbd2e; }
+    .dot-green { background-color: #27c93f; }
+
+    .terminal-body {
+      background-color: #020617;
+      border-radius: 8px;
+      padding: 16px;
+      height: 240px;
+      overflow-y: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.75rem;
+      color: #10b981; /* Neon green */
+      border: 1px solid #1e293b;
+    }
+
+    /* Scrollbar for terminal */
+    .terminal-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .terminal-body::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 3px;
+    }
+
+    .log-line {
+      margin-bottom: 6px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Instructions Card */
+    .instructions-card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      color: #3b82f6;
+    }
+
+    .steps-list {
+      padding-left: 20px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .steps-list li {
+      margin-bottom: 12px;
+    }
+
+    .steps-list strong {
+      color: var(--text-main);
+    }
+
+    .code-snippet {
+      background-color: #020617;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-family: 'Fira Code', monospace;
+      color: #38bdf8;
+      font-size: 0.8rem;
+      display: inline-block;
+      margin: 4px 0;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <header>
+      <div class="header-logo">
+        <svg viewBox="0 0 100 100" class="logo-icon">
+          <defs>
+            <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#3b82f6" />
+              <stop offset="100%" stopColor="#06b6d4" />
+            </linearGradient>
+          </defs>
+          <path d="M20 50 C20 75, 80 75, 80 50 C80 65, 20 65, 20 50 Z" fill="url(#logoGrad)" opacity="0.6"/>
+          <polygon points="50,15 57,38 80,38 62,52 69,75 50,60 31,75 38,52 20,38 43,38" fill="url(#logoGrad)"/>
+        </svg>
+        <span class="brand-title">SEVASTARA</span>
+      </div>
+      <p class="tagline">Pengontrol Server Lokal</p>
+    </header>
+
+    <div class="dashboard-grid">
+      
+      <!-- Left: Status & Controls -->
+      <div class="control-card">
+        <div class="status-section">
+          <div class="status-label">Status Server</div>
+          <div id="statusBadge" class="status-badge status-stopped">Memuat...</div>
+        </div>
+
+        <div class="info-list">
+          <div class="info-row">
+            <span class="info-label">Alamat Website:</span>
+            <span class="info-value"><a href="http://localhost:5000" target="_blank" style="color: #3b82f6; text-decoration: none;">http://localhost:5000</a></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Port Daemon:</span>
+            <span class="info-value">4999</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Proses ID (PID):</span>
+            <span id="serverPid" class="info-value">-</span>
+          </div>
+        </div>
+
+        <div class="actions-panel">
+          <button id="startBtn" onclick="sendControl('start')" class="btn btn-success">
+            ▶ Nyalakan Server
+          </button>
+          <button id="stopBtn" onclick="sendControl('stop')" class="btn btn-danger" disabled>
+            ■ Matikan Server
+          </button>
+          <button id="webBtn" onclick="openWebsite()" class="btn btn-primary">
+            🛜 Buka Website
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: OS Config Guidelines -->
+      <div class="instructions-card">
+        <h3>Panduan Menjalankan Otomatis</h3>
+        <ol class="steps-list">
+          <li>
+            <strong>Membuat Shortcut Desktop (Start Server):</strong><br>
+            Buat file baru di desktop dengan nama <code>Nyalakan-SEVASTARA.bat</code> lalu isi dengan script berikut:<br>
+            <span class="code-snippet">start http://localhost:4999</span>
+          </li>
+          <li>
+            <strong>Otomatis Menyala Saat Laptop Dinyalakan:</strong><br>
+            Tekan <code>Win + R</code>, ketik <span class="code-snippet">shell:startup</span>, tekan Enter. Buat shortcut dari script launcher daemon di folder startup tersebut.
+          </li>
+          <li>
+            <strong>Menyambungkan Firebase:</strong><br>
+            Buka file <code>src/firebase.js</code> di project, masukkan kredensial Firebase Anda, lalu lakukan build ulang dengan: <br>
+            <span class="code-snippet">npm run build</span>
+          </li>
+        </ol>
+      </div>
+
+    </div>
+
+    <!-- Live Terminal Output -->
+    <div class="terminal-card">
+      <div class="terminal-header">
+        <span class="terminal-title">🖥️ Output Konsol Server (Live Logs)</span>
+        <div class="terminal-indicators">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+        </div>
+      </div>
+      <div id="terminal" class="terminal-body">
+        <div class="log-line">[System] Menghubungkan ke Daemon Controller...</div>
+      </div>
+    </div>
+
+    <footer>
+      SEVASTARA SDGs Sosial - Proyek Presentasi Server Lokal
+    </footer>
+
+  </div>
+
+  <script>
+    const API_STATUS = '/api/status';
+    const API_START = '/api/start';
+    const API_STOP = '/api/stop';
+    const API_LOGS = '/api/logs';
+
+    let lastLogLength = 0;
+
+    async function fetchStatus() {
+      try {
+        const response = await fetch(API_STATUS);
+        const data = await response.json();
+        updateUI(data.status, data.pid, data.port);
+      } catch (error) {
+        console.error('Gagal mengambil status:', error);
+        updateUI('error', null, 5000);
+      }
+    }
+
+    async function fetchLogs() {
+      try {
+        const response = await fetch(API_LOGS);
+        const data = await response.json();
+        const terminal = document.getElementById('terminal');
+        
+        if (data.logs && data.logs.length !== lastLogLength) {
+          terminal.innerHTML = '';
+          data.logs.forEach(line => {
+            const div = document.createElement('div');
+            div.className = 'log-line';
+            div.innerText = line;
+            terminal.appendChild(div);
+          });
+          terminal.scrollTop = terminal.scrollHeight;
+          lastLogLength = data.logs.length;
+        }
+      } catch (error) {
+        console.error('Gagal memuat log:', error);
+      }
+    }
+
+    function updateUI(status, pid, port) {
+      const badge = document.getElementById('statusBadge');
+      const pidVal = document.getElementById('serverPid');
+      const startBtn = document.getElementById('startBtn');
+      const stopBtn = document.getElementById('stopBtn');
+      const webBtn = document.getElementById('webBtn');
+
+      badge.className = 'status-badge';
+      
+      if (status === 'running') {
+        badge.classList.add('status-running');
+        badge.innerText = 'RUNNING';
+        pidVal.innerText = pid || '-';
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        webBtn.disabled = false;
+      } else if (status === 'stopped') {
+        badge.classList.add('status-stopped');
+        badge.innerText = 'STOPPED';
+        pidVal.innerText = '-';
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        webBtn.disabled = true;
+      } else {
+        badge.classList.add('status-error');
+        badge.innerText = 'ERROR';
+        pidVal.innerText = '-';
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        webBtn.disabled = true;
+      }
+    }
+
+    async function sendControl(action) {
+      const endpoint = action === 'start' ? API_START : API_STOP;
+      const startBtn = document.getElementById('startBtn');
+      const stopBtn = document.getElementById('stopBtn');
+
+      startBtn.disabled = true;
+      stopBtn.disabled = true;
+
+      try {
+        const response = await fetch(endpoint, { method: 'POST' });
+        const result = await response.json();
+        console.log(result.message);
+        setTimeout(fetchStatus, 300);
+      } catch (error) {
+        alert('Gagal mengirim perintah kontrol ke daemon.');
+        fetchStatus();
+      }
+    }
+
+    function openWebsite() {
+      window.open('http://localhost:5000', '_blank');
+    }
+
+    // Loops
+    fetchStatus();
+    fetchLogs();
+    setInterval(fetchStatus, 1000);
+    setInterval(fetchLogs, 1000);
+  </script>
+</body>
+</html>
