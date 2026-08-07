@@ -99,8 +99,11 @@ export default function AdminPanel() {
     }
 
     try {
-      await DatabaseService.loginAdmin(email, password);
-      // Auth change listener will trigger setAdmin and fetchAdminData
+      const result = await DatabaseService.loginAdmin(email, password);
+      if (result && result.success) {
+        setAdmin({ loggedIn: true, email: email });
+        fetchAdminData();
+      }
     } catch (err) {
       setLoginError(err.message || 'Login gagal. Email atau password salah.');
     } finally {
