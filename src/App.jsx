@@ -71,7 +71,7 @@ function App() {
       <Navbar 
         activePage={activePage} 
         setActivePage={setActivePage} 
-        isFirebase={isConfigured} 
+        isFirebase={DatabaseService.isFirebase()} 
       />
 
       {/* Main Pages Content Frame */}

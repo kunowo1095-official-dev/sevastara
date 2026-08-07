@@ -315,9 +315,7 @@ export default function AdminPanel() {
               </button>
             </form>
 
-            <div className="login-mode-note">
-              <p>💡 <strong>Info Demo:</strong> Jika Firebase belum dikonfigurasi, masuk menggunakan email <code>admin@sevastara.org</code> dan sandi <code>sevastara2026</code>.</p>
-            </div>
+            {/* Admin Credentials Hint Removed for Production Security */}
           </div>
         </div>
       </div>
