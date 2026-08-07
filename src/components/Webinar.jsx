@@ -131,7 +131,7 @@ export default function Webinar() {
                       <div className="webinar-type-tag">{webinar.type}</div>
                       <span className="webinar-rsvp-count">
                         <Users size={14} />
-                        <span>{totalRsvps + 15} Terdaftar</span>
+                        <span>{totalRsvps} Terdaftar</span>
                       </span>
                     </div>
 

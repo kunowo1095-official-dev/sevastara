@@ -246,6 +246,29 @@ export const DatabaseService = {
     }
   },
 
+  createEducation: async (id, title, subtitle, category, content) => {
+    try {
+      const cleanId = id.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      await fetch(`${BASE_URL}/education/${cleanId}.json`, {
+        method: 'PUT',
+        body: JSON.stringify({ id: cleanId, title, subtitle, category, content, createdAt: new Date().toISOString() })
+      });
+      return cleanId;
+    } catch (err) {
+      console.error(err);
+    }
+  },
+
+  deleteEducation: async (id) => {
+    try {
+      await fetch(`${BASE_URL}/education/${id}.json`, {
+        method: 'DELETE'
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  },
+
   // 2. FORUM ANONIM SERVICES
   getForumPosts: async () => {
     try {

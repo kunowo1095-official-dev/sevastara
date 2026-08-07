@@ -81,8 +81,19 @@ export default function Forum() {
   };
 
   const handleLike = async (postId) => {
+    // Check if already liked in this browser
+    const likedPosts = JSON.parse(localStorage.getItem('sevastara_liked_posts') || '[]');
+    if (likedPosts.includes(postId)) {
+      alert('Anda sudah memberikan dukungan (like) untuk cerita ini.');
+      return;
+    }
+
     try {
       await DatabaseService.likeForumPost(postId);
+      // Save liked post ID to localStorage
+      likedPosts.push(postId);
+      localStorage.setItem('sevastara_liked_posts', JSON.stringify(likedPosts));
+
       // Optimistic UI update
       setPosts(posts.map(p => p.id === postId ? { ...p, likes: (p.likes || 0) + 1 } : p));
     } catch (err) {

@@ -45,7 +45,8 @@ export default function AdminPanel() {
   // Form States - Answer Question
   const [answers, setAnswers] = useState({}); // { [qId]: { answerText, answeredBy } }
 
-  // Form States - Edit Edu Article
+  // Form States - Edit/Create Edu Article
+  const [isAddingArticle, setIsAddingArticle] = useState(false);
   const [editArticleId, setEditArticleId] = useState(null);
   const [editTitle, setEditTitle] = useState('');
   const [editSubtitle, setEditSubtitle] = useState('');
@@ -244,6 +245,40 @@ export default function AdminPanel() {
     }
   };
 
+  const handleCreateArticle = async (e) => {
+    e.preventDefault();
+    if (!editTitle || !editSubtitle || !editCategory || !editContent) {
+      alert("Harap isi semua kolom!");
+      return;
+    }
+    try {
+      const generatedId = editTitle.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      await DatabaseService.createEducation(generatedId, editTitle, editSubtitle, editCategory, editContent);
+      showFeedback("Materi edukasi baru berhasil ditambahkan!");
+      setIsAddingArticle(false);
+      // Reset form fields
+      setEditTitle('');
+      setEditSubtitle('');
+      setEditCategory('');
+      setEditContent('');
+      fetchAdminData();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleDeleteArticle = async (id) => {
+    if (window.confirm("Apakah Anda yakin ingin menghapus materi edukasi ini?")) {
+      try {
+        await DatabaseService.deleteEducation(id);
+        showFeedback("Materi edukasi berhasil dihapus.");
+        fetchAdminData();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  };
+
   const handleDbReset = () => {
     if (window.confirm("⚠️ PERINGATAN: Tindakan ini akan menghapus semua postingan forum, pendaftar webinar, dan pertanyaan baru, lalu mengembalikan data ke kondisi demo awal. Lanjutkan?")) {
       DatabaseService.resetDatabase();
@@ -288,7 +323,7 @@ export default function AdminPanel() {
                   <User size={16} className="input-icon" />
                   <input 
                     type="email" 
-                    placeholder="Contoh: admin@sevastara.org" 
+                    placeholder="Masukkan email admin..." 
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -690,25 +725,30 @@ export default function AdminPanel() {
                   {activeTab === 'edukasi' && (
                     <div className="admin-tab-content">
                       <h3 className="admin-panel-title">Kelola Konten Edukasi</h3>
-                      <p className="admin-panel-subtitle">Edit atau perbarui tulisan kampanye sosial yang tampil di halaman Edukasi.</p>
+                      <p className="admin-panel-subtitle">Tambah, edit, atau hapus tulisan kampanye sosial yang tampil di halaman Edukasi.</p>
 
-                      {editArticleId ? (
-                        <form onSubmit={handleUpdateArticle} className="styled-form admin-form-card animate-fade-in">
-                          <h4>Edit Artikel: {editTitle}</h4>
+                      {isAddingArticle || editArticleId ? (
+                        <form 
+                          onSubmit={isAddingArticle ? handleCreateArticle : handleUpdateArticle} 
+                          className="styled-form admin-form-card animate-fade-in"
+                        >
+                          <h4>{isAddingArticle ? 'Tambah Materi Edukasi Baru' : `Edit Artikel: ${editTitle}`}</h4>
                           <div className="form-group-row">
                             <div className="form-group flex-2">
-                              <label>Judul Artikel</label>
+                              <label>Judul Artikel <span className="req">*</span></label>
                               <input 
                                 type="text" 
+                                placeholder="Contoh: Mengatasi Dampak Kesehatan Mental"
                                 value={editTitle}
                                 onChange={(e) => setEditTitle(e.target.value)}
                                 required
                               />
                             </div>
                             <div className="form-group flex-1">
-                              <label>Kategori</label>
+                              <label>Kategori <span className="req">*</span></label>
                               <input 
                                 type="text" 
+                                placeholder="Contoh: Kesehatan Mental, Pencegahan"
                                 value={editCategory}
                                 onChange={(e) => setEditCategory(e.target.value)}
                                 required
@@ -717,9 +757,10 @@ export default function AdminPanel() {
                           </div>
                           
                           <div className="form-group">
-                            <label>Subtitle / Kutipan Ringkas</label>
+                            <label>Subtitle / Ringkasan Pendek <span className="req">*</span></label>
                             <input 
                               type="text" 
+                              placeholder="Kutipan pendek atau gambaran umum materi..."
                               value={editSubtitle}
                               onChange={(e) => setEditSubtitle(e.target.value)}
                               required
@@ -727,9 +768,10 @@ export default function AdminPanel() {
                           </div>
 
                           <div className="form-group">
-                            <label>Konten Artikel (Format HTML didukung)</label>
+                            <label>Isi Konten Artikel <span className="optional">(Tekan Enter untuk membuat paragraf baru)</span></label>
                             <textarea 
                               rows="12"
+                              placeholder="Tulis materi artikel di sini secara santai. Anda tidak wajib menggunakan kode HTML, cukup ketik paragraf biasa dengan enter."
                               value={editContent}
                               onChange={(e) => setEditContent(e.target.value)}
                               required
@@ -737,26 +779,68 @@ export default function AdminPanel() {
                           </div>
 
                           <div className="form-group-row" style={{ marginTop: '16px' }}>
-                            <button type="submit" className="btn btn-primary">Simpan Perubahan</button>
-                            <button type="button" onClick={handleCancelEditArticle} className="btn btn-secondary">Batal</button>
+                            <button type="submit" className="btn btn-primary">
+                              {isAddingArticle ? 'Tambah Materi' : 'Simpan Perubahan'}
+                            </button>
+                            <button 
+                              type="button" 
+                              onClick={() => {
+                                setIsAddingArticle(false);
+                                setEditArticleId(null);
+                                setEditTitle('');
+                                setEditSubtitle('');
+                                setEditCategory('');
+                                setEditContent('');
+                              }} 
+                              className="btn btn-secondary"
+                            >
+                              Batal
+                            </button>
                           </div>
                         </form>
                       ) : (
-                        <div className="admin-edu-articles-list">
-                          {eduArticles.map(art => (
-                            <div key={art.id} className="admin-edu-article-row bg-gradient-soft">
-                              <div className="edu-art-meta">
-                                <h5>{art.title}</h5>
-                                <span>Kategori: {art.category}</span>
+                        <div className="admin-edu-panel-list-view">
+                          <button 
+                            onClick={() => {
+                              setIsAddingArticle(true);
+                              setEditArticleId(null);
+                              setEditTitle('');
+                              setEditSubtitle('');
+                              setEditCategory('');
+                              setEditContent('');
+                            }}
+                            className="btn btn-primary"
+                            style={{ marginBottom: '24px' }}
+                          >
+                            <PlusCircle size={16} />
+                            <span>Tambah Materi Baru</span>
+                          </button>
+
+                          <div className="admin-edu-articles-list">
+                            {eduArticles.map(art => (
+                              <div key={art.id} className="admin-edu-article-row bg-gradient-soft">
+                                <div className="edu-art-meta">
+                                  <h5>{art.title}</h5>
+                                  <span>Kategori: {art.category}</span>
+                                </div>
+                                <div className="admin-edu-actions-cell" style={{ display: 'flex', gap: '8px' }}>
+                                  <button 
+                                    onClick={() => handleStartEditArticle(art)}
+                                    className="btn btn-secondary"
+                                  >
+                                    Edit
+                                  </button>
+                                  <button 
+                                    onClick={() => handleDeleteArticle(art.id)}
+                                    className="btn-danger-sm"
+                                  >
+                                    <Trash2 size={14} />
+                                    <span>Hapus</span>
+                                  </button>
+                                </div>
                               </div>
-                              <button 
-                                onClick={() => handleStartEditArticle(art)}
-                                className="btn btn-secondary"
-                              >
-                                Edit Konten
-                              </button>
-                            </div>
-                          ))}
+                            ))}
+                          </div>
                         </div>
                       )}
                     </div>

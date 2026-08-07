@@ -9,15 +9,11 @@ import {
   HeartHandshake, 
   Shield, 
   Menu, 
-  X,
-  Database,
-  Wifi,
-  WifiOff
+  X
 } from 'lucide-react';
 
 export default function Navbar({ activePage, setActivePage, isFirebase }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [showStatusModal, setShowStatusModal] = useState(false);
 
   const navItems = [
     { id: 'beranda', label: 'Beranda', icon: Home },
@@ -81,17 +77,8 @@ export default function Navbar({ activePage, setActivePage, isFirebase }) {
             })}
           </div>
 
-          {/* Right Area: Db Connection Status */}
+          {/* Right Area: Actions */}
           <div className="nav-right-actions">
-            <button 
-              className={`db-status-pill ${isFirebase ? 'online' : 'mock'}`}
-              onClick={() => setShowStatusModal(true)}
-              title={isFirebase ? "Connected to Firebase Cloud" : "Running on Local Demo DB"}
-            >
-              {isFirebase ? <Wifi size={14} /> : <WifiOff size={14} />}
-              <span>{isFirebase ? "Firebase Connected" : "Local Demo (Offline)"}</span>
-            </button>
-
             {/* Mobile menu trigger */}
             <button className="mobile-menu-btn" onClick={() => setIsOpen(!isOpen)}>
               {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -119,67 +106,6 @@ export default function Navbar({ activePage, setActivePage, isFirebase }) {
           </div>
         )}
       </nav>
-
-      {/* Database Status Explanatory Modal */}
-      {showStatusModal && (
-        <div className="modal-overlay" onClick={() => setShowStatusModal(false)}>
-          <div className="modal-content text-left animate-fade-in-up" onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="status-modal-title-area">
-                <Database className="primary-icon" size={24} />
-                <h3 className="modal-title">Status Sinkronisasi Database</h3>
-              </div>
-              <button className="close-btn" onClick={() => setShowStatusModal(false)}><X size={20} /></button>
-            </div>
-            
-            <div className="modal-body">
-              {isFirebase ? (
-                <div className="status-success-block">
-                  <div className="status-indicator-big online">
-                    <Wifi size={32} />
-                  </div>
-                  <h4>Mode Firebase Cloud Aktif</h4>
-                  <p>Website SEVASTARA Anda telah terhubung ke cloud database secara realtime. Semua postingan forum, pertanyaan tanya-jawab, jadwal webinar, dan data RSVP akan langsung disimpan di database Firebase Firestore dan diamankan dengan Firebase Authentication.</p>
-                </div>
-              ) : (
-                <div className="status-warning-block">
-                  <div className="status-indicator-big mock">
-                    <WifiOff size={32} />
-                  </div>
-                  <h4>Mode Demo Lokal (LocalStorage) Aktif</h4>
-                  <p>Saat ini website berjalan dalam <strong>Mode Demo</strong> karena file konfigurasi Firebase masih berisi placeholder bawaan.</p>
-                  
-                  <div className="features-badge-list">
-                    <h5>Fitur Demo yang Aktif:</h5>
-                    <ul>
-                      <li>✓ Preloaded data (postingan forum, webinar, Q&A, artikel edukasi) siap dipresentasikan.</li>
-                      <li>✓ Simulasi posting cerita anonim, komentar, & menyukai postingan.</li>
-                      <li>✓ Simulasi kirim pertanyaan tanya-jawab & RSVP Webinar.</li>
-                      <li>✓ Akses Admin Panel dengan email: <code>admin@sevastara.org</code> dan sandi: <code>sevastara2026</code>.</li>
-                    </ul>
-                  </div>
-
-                  <div className="setup-instructions-box">
-                    <h5>Cara Menghubungkan ke Firebase Milik Anda:</h5>
-                    <ol>
-                      <li>Buka Firebase Console di browser Anda.</li>
-                      <li>Buat proyek baru dan daftarkan aplikasi Web.</li>
-                      <li>Salin kredensial konfigurasi SDK (apiKey, projectId, dll).</li>
-                      <li>Buka file <code>src/firebase.js</code> di editor kode.</li>
-                      <li>Ganti <code>firebaseConfig</code> dengan kredensial milik Anda.</li>
-                      <li>Simpan file, halaman akan otomatis merefresh dan status berubah menjadi <strong>Firebase Connected</strong>!</li>
-                    </ol>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="modal-footer">
-              <button className="btn btn-primary" onClick={() => setShowStatusModal(false)}>Mengerti</button>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

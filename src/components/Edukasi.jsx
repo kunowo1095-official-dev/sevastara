@@ -92,10 +92,19 @@ export default function Edukasi() {
                       <p className="article-subtitle-text">{activeArticle.subtitle}</p>
                     </div>
                     
-                    <div 
-                      className="article-body-content"
-                      dangerouslySetInnerHTML={{ __html: activeArticle.content }}
-                    />
+                    {activeArticle.content && (/<[a-z][\s\S]*>/i.test(activeArticle.content) ? (
+                      <div 
+                        className="article-body-content"
+                        dangerouslySetInnerHTML={{ __html: activeArticle.content }}
+                      />
+                    ) : (
+                      <div 
+                        className="article-body-content"
+                        style={{ whiteSpace: 'pre-wrap' }}
+                      >
+                        {activeArticle.content}
+                      </div>
+                    ))}
                     
                     <div className="article-disclaimer-box">
                       <Info size={16} className="disclaimer-icon" />
