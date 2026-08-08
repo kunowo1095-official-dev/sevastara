@@ -223,6 +223,37 @@ export default function Tentang() {
             ))}
           </div>
 
+          {/* Creator Profile / Credits */}
+          <div className="leader-profile-wrapper animate-fade-in-up" style={{ marginTop: '54px' }}>
+            <div className="leader-profile-card" style={{ border: '2px dashed var(--primary)', backgroundColor: 'var(--primary-light)' }}>
+              <div className="leader-avatar-block" style={{ background: 'linear-gradient(135deg, var(--primary), var(--secondary))' }}>
+                <span className="avatar-initials">JB</span>
+              </div>
+              <div className="leader-info-block">
+                <div className="leader-badge-tag" style={{ backgroundColor: 'var(--primary)', color: 'var(--text-white)' }}>🛠️ DEVELOPER UTAMA</div>
+                <h3>JBRL</h3>
+                <h5 className="leader-role-text">Pengembang Teknis, Coding & Sistem Keseluruhan</h5>
+                <p className="leader-desc-text">
+                  Merancang arsitektur aplikasi SEVASTARA secara menyeluruh, mengimplementasikan sistem real-time cloud database Firebase, 
+                  optimasi performa web responsif, enkripsi keamanan admin panel, serta menerbitkan web ke publik secara online.
+                  (Seluruh ide gagasan, riset SDGs, materi, dan kepemilikan konsep tetap sepenuhnya milik Tim SEVASTARA).
+                </p>
+                <a 
+                  href="https://www.tiktok.com/@kunowo1052" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="profile-instagram-link"
+                  style={{ backgroundColor: '#000000', color: '#ffffff', border: 'none', padding: '8px 16px', borderRadius: '20px', display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none', fontSize: '0.85rem', width: 'fit-content' }}
+                >
+                  <svg size={14} width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.17-2.86-.74-3.95-1.72-.01 2.92-.01 5.84-.02 8.75-.18 1.96-.99 3.86-2.45 5.17-1.76 1.57-4.22 2.33-6.53 2.02-2.3-.23-4.48-1.5-5.69-3.5-1.39-2.18-1.76-4.99-.99-7.44.75-2.46 2.65-4.5 5.09-5.32 1.05-.37 2.16-.51 3.27-.42.01 1.41.01 2.82.01 4.22-.72-.11-1.47-.03-2.15.22-1.22.42-2.19 1.46-2.52 2.72-.41 1.46-.07 3.1.91 4.26.96 1.18 2.52 1.83 4.04 1.65 1.59-.14 2.97-1.23 3.41-2.77.22-.68.27-1.4.26-2.11-.01-4.07-.01-8.13-.01-12.2 1.15.01 2.3.01 3.45.01.01.03.01.05.02.08z"/>
+                  </svg>
+                  <span>Follow @kunowo1052 di TikTok</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
         </div>
       </section>
     </div>

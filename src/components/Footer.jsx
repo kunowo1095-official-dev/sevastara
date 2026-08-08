@@ -158,9 +158,9 @@ export default function Footer({ setActivePage }) {
 
       <div className="footer-bottom">
         <div className="container footer-bottom-content">
-          <p>© {new Date().getFullYear()} SEVASTARA. Dibuat dengan tulus untuk SDGs Tematik Sosial Indonesia.</p>
+          <p>© {new Date().getFullYear()} SEVASTARA. Ide Proyek & Riset SDGs oleh Tim SEVASTARA.</p>
           <p className="credit">
-            Didesain dengan <Heart size={12} className="heart-icon animate-pulse" /> oleh Tim SEVASTARA.
+            Dikembangkan & Dibuat oleh <a href="https://www.tiktok.com/@kunowo1052" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)', fontWeight: 'bold' }}>JBRL (@kunowo1052)</a>. Konsep Sosial oleh Tim SEVASTARA.
           </p>
         </div>
       </div>
