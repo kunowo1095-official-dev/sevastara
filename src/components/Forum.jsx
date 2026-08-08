@@ -41,18 +41,22 @@ export default function Forum() {
   ];
 
   useEffect(() => {
-    fetchPosts();
+    fetchPosts(false);
+    const interval = setInterval(() => {
+      fetchPosts(true);
+    }, 5000);
+    return () => clearInterval(interval);
   }, []);
 
-  const fetchPosts = async () => {
-    setLoading(true);
+  const fetchPosts = async (isSilent = false) => {
+    if (!isSilent) setLoading(true);
     try {
       const data = await DatabaseService.getForumPosts();
       setPosts(data);
     } catch (err) {
       console.error(err);
     } finally {
-      setLoading(false);
+      if (!isSilent) setLoading(false);
     }
   };
 

@@ -71,14 +71,25 @@ export default function AdminPanel() {
     const unsubscribe = DatabaseService.checkAdminStatus((adminData) => {
       setAdmin(adminData);
       if (adminData.loggedIn) {
-        fetchAdminData();
+        fetchAdminData(false);
       }
     });
     return () => unsubscribe();
   }, []);
 
-  const fetchAdminData = async () => {
-    setLoadingData(true);
+  // Poll Admin Data in Background when Logged In
+  useEffect(() => {
+    let interval;
+    if (admin.loggedIn) {
+      interval = setInterval(() => {
+        fetchAdminData(true);
+      }, 5000);
+    }
+    return () => clearInterval(interval);
+  }, [admin.loggedIn]);
+
+  const fetchAdminData = async (isSilent = false) => {
+    if (!isSilent) setLoadingData(true);
     try {
       const posts = await DatabaseService.getForumPosts();
       const qList = await DatabaseService.getQuestions();
@@ -92,7 +103,7 @@ export default function AdminPanel() {
     } catch (err) {
       console.error("Gagal memuat data admin:", err);
     } finally {
-      setLoadingData(false);
+      if (!isSilent) setLoadingData(false);
     }
   };
 

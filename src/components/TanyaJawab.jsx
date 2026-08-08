@@ -33,18 +33,22 @@ export default function TanyaJawab() {
   ];
 
   useEffect(() => {
-    fetchQuestions();
+    fetchQuestions(false);
+    const interval = setInterval(() => {
+      fetchQuestions(true);
+    }, 5000);
+    return () => clearInterval(interval);
   }, []);
 
-  const fetchQuestions = async () => {
-    setLoading(true);
+  const fetchQuestions = async (isSilent = false) => {
+    if (!isSilent) setLoading(true);
     try {
       const data = await DatabaseService.getQuestions();
       setQuestions(data);
     } catch (err) {
       console.error(err);
     } finally {
-      setLoading(false);
+      if (!isSilent) setLoading(false);
     }
   };
 
