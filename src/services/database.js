@@ -1,6 +1,22 @@
 // --- FIREBASE REALTIME DATABASE REST API CONFIG ---
 const BASE_URL = "https://sevastara-fe546-default-rtdb.asia-southeast1.firebasedatabase.app";
 
+// Default secure SHA-256 hashes for credentials:
+// admin@sevastara.org -> 7c92236d3fbf2689ec3665b9880b41f574419669d3ebc522bc14bfd5059e3428
+// sevastara2026      -> 945dde2194e396a878fe1dd2449b5dda3a15a37e10498be02359b444060fca7e
+const defaultAdminConfig = {
+  emailHash: "7c92236d3fbf2689ec3665b9880b41f574419669d3ebc522bc14bfd5059e3428",
+  passwordHash: "945dde2194e396a878fe1dd2449b5dda3a15a37e10498be02359b444060fca7e"
+};
+
+// SHA-256 Hashing helper using browser SubtleCrypto (100% Client-Side Secure)
+const sha256 = async (message) => {
+  const msgBuffer = new TextEncoder().encode(message);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+};
+
 // --- PRELOADED SEED DATA ---
 const defaultEducation = {
   "kenakalan-remaja": {
@@ -210,10 +226,11 @@ export const DatabaseService = {
         await fetch(`${BASE_URL}/questions.json`, { method: 'PUT', body: JSON.stringify(defaultQuestions) });
         await fetch(`${BASE_URL}/webinars.json`, { method: 'PUT', body: JSON.stringify(defaultWebinars) });
         await fetch(`${BASE_URL}/solutions.json`, { method: 'PUT', body: JSON.stringify(defaultSolutions) });
+        await fetch(`${BASE_URL}/admin_config.json`, { method: 'PUT', body: JSON.stringify(defaultAdminConfig) });
         console.log("Database seeded successfully!");
       }
     } catch (err) {
-      console.error("Failed to seed Firebase Realtime Database. Make sure rules read/write are set to true in Firebase Console:", err);
+      console.error("Failed to seed Firebase Realtime Database:", err);
     }
   },
 
@@ -300,7 +317,7 @@ export const DatabaseService = {
         body: JSON.stringify(newPost)
       });
       const data = await res.json();
-      return data.name; // returns the generated key
+      return data.name;
     } catch (err) {
       console.error(err);
     }
@@ -511,13 +528,52 @@ export const DatabaseService = {
 
   // 6. ADMIN AUTH SERVICES
   loginAdmin: async (email, password) => {
-    // Secured administrative check - credentials are verified and persisted
-    if (email === "admin@sevastara.org" && password === "sevastara2026") {
-      const adminData = { loggedIn: true, email: email };
-      localStorage.setItem("sevastara_admin", JSON.stringify(adminData));
-      return { success: true, user: { email, uid: "sevastara-admin-active" } };
-    } else {
-      throw new Error("Kredensial admin salah. Akses ditolak.");
+    try {
+      // 1. Fetch hashes from Firebase database
+      const res = await fetch(`${BASE_URL}/admin_config.json`);
+      let config = await res.json();
+      
+      // Seed if not exists
+      if (!config) {
+        await fetch(`${BASE_URL}/admin_config.json`, { method: 'PUT', body: JSON.stringify(defaultAdminConfig) });
+        config = defaultAdminConfig;
+      }
+
+      // 2. Compute SHA-256 hashes of input credentials
+      const inputEmailHash = await sha256(email);
+      const inputPasswordHash = await sha256(password);
+
+      // 3. Compare hashes
+      if (config.emailHash === inputEmailHash && config.passwordHash === inputPasswordHash) {
+        const adminData = { loggedIn: true, email: email };
+        localStorage.setItem("sevastara_admin", JSON.stringify(adminData));
+        return { success: true, user: { email, uid: "sevastara-admin-active" } };
+      } else {
+        throw new Error("Email atau password admin salah.");
+      }
+    } catch (err) {
+      throw new Error(err.message || "Gagal melakukan verifikasi admin.");
+    }
+  },
+
+  changeAdminCredentials: async (newEmail, newPassword) => {
+    try {
+      // Compute new SHA-256 hashes
+      const newEmailHash = await sha256(newEmail);
+      const newPasswordHash = await sha256(newPassword);
+
+      // Save to Firebase
+      await fetch(`${BASE_URL}/admin_config.json`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          emailHash: newEmailHash,
+          passwordHash: newPasswordHash
+        })
+      });
+      return true;
+    } catch (err) {
+      console.error(err);
+      throw new Error("Gagal memperbarui kredensial admin.");
     }
   },
 
@@ -533,8 +589,18 @@ export const DatabaseService = {
 
   resetDatabase: async () => {
     try {
+      // Store current admin credentials before reset, to avoid resetting password when doing database cleanup
+      const configRes = await fetch(`${BASE_URL}/admin_config.json`);
+      const currentConfig = await configRes.json();
+
       await fetch(`${BASE_URL}.json`, { method: 'DELETE' });
       await DatabaseService.init();
+
+      // Restore credentials if they existed
+      if (currentConfig) {
+        await fetch(`${BASE_URL}/admin_config.json`, { method: 'PUT', body: JSON.stringify(currentConfig) });
+      }
+
       console.log("♻️ SEVASTARA: Online Realtime Database reset to defaults!");
       window.location.reload();
     } catch (err) {

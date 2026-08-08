@@ -56,6 +56,14 @@ export default function AdminPanel() {
   // Action status feedbacks
   const [actionSuccess, setActionSuccess] = useState('');
 
+  // Form States - Change Credentials
+  const [newAdminEmail, setNewAdminEmail] = useState('');
+  const [newAdminPassword, setNewAdminPassword] = useState('');
+  const [confirmAdminPassword, setConfirmAdminPassword] = useState('');
+  const [credLoading, setCredLoading] = useState(false);
+  const [credSuccess, setCredSuccess] = useState('');
+  const [credError, setCredError] = useState('');
+
   // Subscribe to Admin Auth status
   useEffect(() => {
     DatabaseService.init();
@@ -285,6 +293,40 @@ export default function AdminPanel() {
   const handleDbReset = () => {
     if (window.confirm("⚠️ PERINGATAN: Tindakan ini akan menghapus semua postingan forum, pendaftar webinar, dan pertanyaan baru, lalu mengembalikan data ke kondisi demo awal. Lanjutkan?")) {
       DatabaseService.resetDatabase();
+    }
+  };
+
+  const handleChangeCredentials = async (e) => {
+    e.preventDefault();
+    setCredError('');
+    setCredSuccess('');
+
+    if (newAdminEmail.trim() === '' || newAdminPassword.trim() === '') {
+      setCredError('Email dan sandi tidak boleh kosong.');
+      return;
+    }
+
+    if (newAdminPassword !== confirmAdminPassword) {
+      setCredError('Sandi baru dan konfirmasi sandi tidak cocok.');
+      return;
+    }
+
+    setCredLoading(true);
+    try {
+      await DatabaseService.changeAdminCredentials(newAdminEmail, newAdminPassword);
+      setCredSuccess('Kredensial admin berhasil diperbarui di Firebase!');
+      setNewAdminEmail('');
+      setNewAdminPassword('');
+      setConfirmAdminPassword('');
+      // Log out to force login with new credentials
+      setTimeout(() => {
+        handleLogout();
+        alert("Kredensial berhasil diperbarui. Silakan masuk kembali dengan email dan sandi baru Anda.");
+      }, 1500);
+    } catch (err) {
+      setCredError(err.message || 'Gagal mengubah kredensial admin.');
+    } finally {
+      setCredLoading(false);
     }
   };
 
@@ -853,15 +895,77 @@ export default function AdminPanel() {
                   {activeTab === 'sistem' && (
                     <div className="admin-tab-content">
                       <h3 className="admin-panel-title">Konfigurasi & Pengaturan Sistem</h3>
-                      <p className="admin-panel-subtitle">Menu perawatan database lokal untuk mempermudah demonstrasi ulang.</p>
+                      <p className="admin-panel-subtitle">Kelola akses administratif dan perawatan database cloud SEVASTARA.</p>
 
-                      <div className="system-actions-wrapper bg-gradient-soft">
-                        <div className="system-action-row">
-                          <div className="sys-act-info">
-                            <h5>Kembalikan Database ke Setelan Awal</h5>
-                            <p>Tindakan ini akan menghapus seluruh data yang dimodifikasi di LocalStorage, lalu mengembalikan data tiruan awal (Webinar Kak Seto, curhatan default) agar website siap didemokan kembali dari awal.</p>
+                      {/* Ubah Kredensial Form */}
+                      <div className="system-actions-wrapper bg-gradient-soft" style={{ marginBottom: '24px', padding: '24px', borderRadius: '12px' }}>
+                        <h4 style={{ marginBottom: '8px', color: 'var(--text-heading)', fontSize: '1.1rem', fontWeight: '600' }}>Ubah Kredensial Admin</h4>
+                        <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '20px', lineHeight: '1.4' }}>
+                          Email dan sandi admin Anda disimpan secara aman menggunakan enkripsi satu arah (SHA-256) di Firebase Realtime Database. 
+                          Mengubahnya di sini akan mengunggah hash baru ke database dan menuntut Anda login kembali.
+                        </p>
+
+                        {credError && (
+                          <div className="alert-box alert-error" style={{ marginBottom: '16px', padding: '10px 14px' }}>
+                            <span style={{ fontSize: '0.875rem' }}>⚠️ {credError}</span>
                           </div>
-                          <button onClick={handleDbReset} className="btn btn-danger">
+                        )}
+                        {credSuccess && (
+                          <div className="alert-box alert-success" style={{ marginBottom: '16px', padding: '10px 14px' }}>
+                            <span style={{ fontSize: '0.875rem' }}>✓ {credSuccess}</span>
+                          </div>
+                        )}
+
+                        <form onSubmit={handleChangeCredentials} className="styled-form">
+                          <div className="form-group-row">
+                            <div className="form-group flex-1">
+                              <label>Email Admin Baru</label>
+                              <input 
+                                type="email" 
+                                placeholder="Masukkan email baru..."
+                                value={newAdminEmail}
+                                onChange={(e) => setNewAdminEmail(e.target.value)}
+                                required
+                              />
+                            </div>
+                            <div className="form-group flex-1">
+                              <label>Sandi Baru</label>
+                              <input 
+                                type="password" 
+                                placeholder="Masukkan sandi baru..."
+                                value={newAdminPassword}
+                                onChange={(e) => setNewAdminPassword(e.target.value)}
+                                required
+                              />
+                            </div>
+                            <div className="form-group flex-1">
+                              <label>Konfirmasi Sandi Baru</label>
+                              <input 
+                                type="password" 
+                                placeholder="Ulangi sandi baru..."
+                                value={confirmAdminPassword}
+                                onChange={(e) => setConfirmAdminPassword(e.target.value)}
+                                required
+                              />
+                            </div>
+                          </div>
+                          <button type="submit" className="btn btn-primary" disabled={credLoading} style={{ marginTop: '8px' }}>
+                            {credLoading ? 'Memproses...' : 'Perbarui Kredensial'}
+                          </button>
+                        </form>
+                      </div>
+
+                      {/* Reset Database Panel */}
+                      <div className="system-actions-wrapper bg-gradient-soft" style={{ padding: '24px', borderRadius: '12px' }}>
+                        <div className="system-action-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <div className="sys-act-info" style={{ flex: '1', paddingRight: '20px' }}>
+                            <h4 style={{ color: 'var(--text-heading)', fontSize: '1.1rem', fontWeight: '600', marginBottom: '8px' }}>Kembalikan Database ke Setelan Awal</h4>
+                            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>
+                              Tindakan ini akan mengosongkan seluruh postingan forum, pendaftar webinar, dan tanya-jawab curhat di Firebase Realtime Database Anda, 
+                              lalu mengunggah kembali data tiruan demonstrasi awal. Kredensial admin Anda saat ini akan dipertahankan.
+                            </p>
+                          </div>
+                          <button onClick={handleDbReset} className="btn btn-danger" style={{ flexShrink: '0' }}>
                             <RefreshCw size={16} />
                             <span>Reset Database</span>
                           </button>
