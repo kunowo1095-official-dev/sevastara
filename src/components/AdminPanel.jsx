@@ -17,6 +17,7 @@ import {
   RefreshCw,
   AlertTriangle
 } from 'lucide-react';
+import logoImg from '../assets/logo.jpeg';
 
 export default function AdminPanel() {
   const [admin, setAdmin] = useState({ loggedIn: false, email: null });
@@ -342,14 +343,7 @@ export default function AdminPanel() {
         <div className="login-card-container">
           <div className="login-card animate-fade-in-up">
             <div className="login-logo-header">
-              <svg viewBox="0 0 100 100" className="login-logo-svg">
-                <linearGradient id="loginGradIcon" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="var(--primary)" />
-                  <stop offset="100%" stopColor="var(--secondary)" />
-                </linearGradient>
-                <path d="M20 50 C20 75, 80 75, 80 50 C80 65, 20 65, 20 50 Z" fill="url(#loginGradIcon)" opacity="0.6"/>
-                <polygon points="50,15 57,38 80,38 62,52 69,75 50,60 31,75 38,52 20,38 43,38" fill="url(#loginGradIcon)"/>
-              </svg>
+              <img src={logoImg} alt="SEVASTARA Logo" className="login-logo-img" />
               <h3>SEVASTARA</h3>
               <span>Panel Kontrol Admin</span>
             </div>

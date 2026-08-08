@@ -105,6 +105,13 @@
   height: 42px;
 }
 
+.nav-logo-img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
 .logo-text {
   display: flex;
   flex-direction: column;
@@ -1050,6 +1057,17 @@
 .about-huge-logo {
   width: 120px;
   height: 120px;
+}
+
+.about-huge-logo-img {
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  border-radius: 50%;
+  box-shadow: var(--shadow-md);
+  border: 4px solid var(--primary);
+  background-color: #ffffff;
+  padding: 4px;
 }
 
 .logo-explanation-text h4 {
@@ -2346,6 +2364,16 @@
   margin-bottom: 8px;
 }
 
+.login-logo-img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 50%;
+  margin-bottom: 12px;
+  border: 2px solid var(--border-color);
+  background-color: #ffffff;
+}
+
 .login-logo-header h3 {
   font-size: 1.5rem;
   line-height: 1.1;
@@ -2816,6 +2844,13 @@
 .footer-logo-svg {
   width: 32px;
   height: 32px;
+}
+
+.footer-logo-img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  border-radius: 50%;
 }
 
 .footer-brand {

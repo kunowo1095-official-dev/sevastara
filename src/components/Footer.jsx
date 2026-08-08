@@ -5,6 +5,7 @@ import {
   Phone,
   ArrowRight
 } from 'lucide-react';
+import logoImg from '../assets/logo.jpeg';
 
 const InstagramIcon = ({ size = 16, className = "" }) => (
   <svg 
@@ -57,14 +58,7 @@ export default function Footer({ setActivePage }) {
         {/* About Section */}
         <div className="footer-about">
           <div className="footer-logo">
-            <svg viewBox="0 0 100 100" className="footer-logo-svg">
-              <linearGradient id="footerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="100%" stopColor="var(--primary-light)" />
-              </linearGradient>
-              <path d="M20 50 C20 75, 80 75, 80 50 C80 65, 20 65, 20 50 Z" fill="url(#footerGrad)" opacity="0.6"/>
-              <polygon points="50,15 57,38 80,38 62,52 69,75 50,60 31,75 38,52 20,38 43,38" fill="url(#footerGrad)"/>
-            </svg>
+            <img src={logoImg} alt="SEVASTARA Logo" className="footer-logo-img" />
             <span className="footer-brand">SEVASTARA</span>
           </div>
           <p className="footer-desc">
@@ -78,20 +72,49 @@ export default function Footer({ setActivePage }) {
 
         {/* WhatsApp Channel Call to Action */}
         <div className="footer-whatsapp">
-          <h4 className="footer-title">Saluran WhatsApp Resmi</h4>
-          <p className="footer-desc-sm">
-            Ikuti kisah inspiratif, tips harian, dan pengingat webinar langsung di HP kamu melalui WhatsApp Channel <strong>sevastories</strong>.
+          <h4 className="footer-title">Sosial Media Resmi</h4>
+          <p className="footer-desc-sm" style={{ marginBottom: '16px' }}>
+            Hubungi kami, ikuti kisah inspiratif, edukasi harian, dan informasi webinar langsung di platform resmi kami:
           </p>
-          <a 
-            href="https://whatsapp.com/channel/0029VbDZiAQ9cDDear52fn2y" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            className="wa-channel-button"
-          >
-            <Phone size={18} />
-            <span>Ikuti ꜱᴇᴠᴀꜱᴛᴏʀɪᴇꜱ di WA</span>
-            <ArrowRight size={14} className="arrow-icon" />
-          </a>
+          <div className="footer-social-buttons" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <a 
+              href="https://www.instagram.com/sevastara.cxone?igsh=MXRreGphdWQ1YW9vYw==" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="wa-channel-button"
+              style={{ background: 'linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)', color: 'white', border: 'none' }}
+            >
+              <InstagramIcon size={16} />
+              <span>Instagram @sevastara.cxone</span>
+              <ArrowRight size={14} className="arrow-icon" />
+            </a>
+            
+            <a 
+              href="https://youtube.com/@sevastaracxone?si=dDEk38qMY5ymH3P2" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="wa-channel-button"
+              style={{ backgroundColor: '#FF0000', color: 'white', border: 'none' }}
+            >
+              <svg size={16} width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ flexShrink: 0 }}>
+                <path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.107C19.522 3.5 12 3.5 12 3.5s-7.522 0-9.388.556a3.003 3.003 0 0 0-2.11 2.107C0 8.028 0 12 0 12s0 3.972.502 5.837a3.003 3.003 0 0 0 2.11 2.107C4.478 20.5 12 20.5 12 20.5s7.522 0 9.388-.556a3.003 3.003 0 0 0 2.11-2.107C24 15.972 24 12 24 12s0-3.972-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+              <span>YouTube SEVASTARA</span>
+              <ArrowRight size={14} className="arrow-icon" />
+            </a>
+
+            <a 
+              href="https://whatsapp.com/channel/0029VbDZiAQ9cDDear52fn2y" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="wa-channel-button"
+              style={{ backgroundColor: '#25D366', color: 'white', border: 'none' }}
+            >
+              <Phone size={16} />
+              <span>Saluran WhatsApp</span>
+              <ArrowRight size={14} className="arrow-icon" />
+            </a>
+          </div>
         </div>
 
         {/* Quick Links */}

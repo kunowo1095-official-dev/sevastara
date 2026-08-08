@@ -2,24 +2,24 @@
 
 :root {
   /* Colors */
-  --primary-hue: 220;
-  --primary: hsl(var(--primary-hue), 85%, 55%);
-  --primary-light: hsl(var(--primary-hue), 85%, 96%);
-  --primary-hover: hsl(var(--primary-hue), 90%, 45%);
-  --secondary: hsl(196, 90%, 50%);
-  --accent: hsl(152, 65%, 45%); /* Success/Mint */
-  --accent-light: hsl(152, 65%, 95%);
+  --primary-hue: 215;
+  --primary: hsl(var(--primary-hue), 90%, 48%);
+  --primary-light: hsl(var(--primary-hue), 90%, 95%);
+  --primary-hover: hsl(var(--primary-hue), 95%, 40%);
+  --secondary: hsl(45, 95%, 45%); /* Kuning Tua / Gold */
+  --accent: hsl(45, 95%, 45%);
+  --accent-light: hsl(45, 95%, 95%);
   --danger: hsl(352, 75%, 55%);
   --danger-light: hsl(352, 75%, 96%);
-  --warning: hsl(38, 92%, 50%);
-  --warning-light: hsl(38, 92%, 96%);
+  --warning: hsl(45, 95%, 45%);
+  --warning-light: hsl(45, 95%, 96%);
   
-  --bg-app: hsl(220, 30%, 97%);
-  --bg-card: hsl(0, 0%, 100%);
-  --border-color: hsl(220, 20%, 90%);
-  --text-primary: hsl(220, 40%, 15%);
-  --text-secondary: hsl(220, 20%, 45%);
-  --text-muted: hsl(220, 15%, 65%);
+  --bg-app: hsl(215, 25%, 97%); /* Light Blue-White Mix */
+  --bg-card: #ffffff; /* Putih */
+  --border-color: hsl(215, 20%, 90%);
+  --text-primary: hsl(215, 40%, 15%);
+  --text-secondary: hsl(215, 20%, 42%);
+  --text-muted: hsl(215, 15%, 62%);
   --text-white: #ffffff;
 
   /* Typography */
@@ -49,17 +49,17 @@
 /* Dark Mode Overrides (Subtle Slate/Dark Blue) */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg-app: hsl(220, 35%, 8%);
-    --bg-card: hsl(220, 30%, 12%);
-    --border-color: hsl(220, 25%, 18%);
-    --text-primary: hsl(220, 20%, 95%);
-    --text-secondary: hsl(220, 15%, 75%);
-    --text-muted: hsl(220, 10%, 50%);
+    --bg-app: hsl(215, 45%, 8%); /* Biru Tua */
+    --bg-card: hsl(215, 35%, 13%); /* Royal Navy Blue */
+    --border-color: hsl(215, 25%, 20%);
+    --text-primary: hsl(215, 20%, 96%);
+    --text-secondary: hsl(215, 15%, 78%);
+    --text-muted: hsl(215, 10%, 55%);
     
     --primary-light: hsl(var(--primary-hue), 60%, 15%);
-    --accent-light: hsl(152, 60%, 12%);
+    --accent-light: hsl(45, 60%, 15%);
     --danger-light: hsl(352, 60%, 14%);
-    --warning-light: hsl(38, 60%, 13%);
+    --warning-light: hsl(45, 60%, 14%);
     
     --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
     --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.15);

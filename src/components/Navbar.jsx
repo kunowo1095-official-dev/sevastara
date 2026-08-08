@@ -11,6 +11,7 @@ import {
   Menu, 
   X
 } from 'lucide-react';
+import logoImg from '../assets/logo.jpeg';
 
 export default function Navbar({ activePage, setActivePage, isFirebase }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -38,21 +39,7 @@ export default function Navbar({ activePage, setActivePage, isFirebase }) {
         <div className="container nav-content">
           {/* Logo */}
           <div className="logo-area" onClick={() => handleNavClick('beranda')}>
-            <svg viewBox="0 0 100 100" className="nav-logo-svg">
-              <defs>
-                <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="var(--primary)" />
-                  <stop offset="100%" stopColor="var(--secondary)" />
-                </linearGradient>
-              </defs>
-              {/* Hand/Bowl shape (Seva - Service) */}
-              <path d="M20 50 C20 75, 80 75, 80 50 C80 65, 20 65, 20 50 Z" fill="url(#logoGrad)" opacity="0.6"/>
-              <path d="M30 55 C30 80, 70 80, 70 55 C70 68, 30 68, 30 55 Z" fill="url(#logoGrad)" opacity="0.8"/>
-              {/* Star (Tara - Protection/Guide) */}
-              <polygon points="50,15 57,38 80,38 62,52 69,75 50,60 31,75 38,52 20,38 43,38" fill="url(#logoGrad)"/>
-              {/* Shield Aura */}
-              <circle cx="50" cy="50" r="42" fill="none" stroke="url(#logoGrad)" strokeWidth="3" strokeDasharray="6 4" opacity="0.4"/>
-            </svg>
+            <img src={logoImg} alt="SEVASTARA Logo" className="nav-logo-img" />
             <div className="logo-text">
               <span className="logo-brand">SEVASTARA</span>
               <span className="logo-tagline font-heading">SDGs Remaja</span>

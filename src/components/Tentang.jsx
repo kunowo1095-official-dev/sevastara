@@ -6,6 +6,7 @@ import {
   ShieldCheck,
   Star
 } from 'lucide-react';
+import logoImg from '../assets/logo.jpeg';
 
 const InstagramIcon = ({ size = 16, className = "" }) => (
   <svg 
@@ -106,21 +107,16 @@ export default function Tentang() {
 
             <div className="identity-logo-showcase bg-gradient-soft">
               <div className="logo-presentation-circle">
-                <svg viewBox="0 0 100 100" className="about-huge-logo">
-                  <linearGradient id="hugeLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="var(--primary)" />
-                    <stop offset="100%" stopColor="var(--secondary)" />
-                  </linearGradient>
-                  {/* Hands */}
-                  <path d="M20 50 C20 75, 80 75, 80 50 C80 65, 20 65, 20 50 Z" fill="url(#hugeLogoGrad)" opacity="0.5"/>
-                  {/* Star */}
-                  <polygon points="50,15 57,38 80,38 62,52 69,75 50,60 31,75 38,52 20,38 43,38" fill="url(#hugeLogoGrad)"/>
-                  <circle cx="50" cy="50" r="44" fill="none" stroke="url(#hugeLogoGrad)" strokeWidth="2" strokeDasharray="8 4" opacity="0.6"/>
-                </svg>
+                <img src={logoImg} alt="Logo SEVASTARA" className="about-huge-logo-img" />
               </div>
               <div className="logo-explanation-text">
-                <h4>Arti Logo SEVASTARA</h4>
-                <p>Siluet tangan merangkul bintang melambangkan aksi nyata tim SEVASTARA dalam menjaga, mengasuh, dan menuntun mimpi-mimpi remaja agar tetap bersinar terang.</p>
+                <h4>Makna Logo SEVASTARA</h4>
+                <p>
+                  Logo resmi SEVASTARA memadukan lambang bintang bersinar dengan pelindung melingkar yang dinamis. 
+                  Bintang bersinar melambangkan generasi muda/remaja (<strong>Tara</strong>) sebagai cahaya penerus bangsa yang penuh mimpi dan potensi, 
+                  sementara perisai melingkar melambangkan dedikasi pelayanan tulus (<strong>Seva</strong>) yang melindungi dan membimbing mereka 
+                  agar senantiasa terarah positif dan terhindar dari pergaulan bebas.
+                </p>
               </div>
             </div>
           </div>
