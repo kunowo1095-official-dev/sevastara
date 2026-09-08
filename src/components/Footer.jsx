@@ -39,7 +39,7 @@ export default function Footer({ setActivePage }) {
     { label: "Beranda", id: "beranda" },
     { label: "Tentang Kami", id: "tentang" },
     { label: "Edukasi Remaja", id: "edukasi" },
-    { label: "Forum Anonim", id: "forum" },
+    { label: "Ruang Cerita", id: "forum" },
     { label: "Tanya Jawab", id: "tanya-jawab" },
     { label: "Jadwal Webinar", id: "webinar" },
     { label: "Langkah Solusi", id: "solusi" },
@@ -59,14 +59,19 @@ export default function Footer({ setActivePage }) {
         <div className="footer-about">
           <div className="footer-logo">
             <img src={logoImg} alt="SEVASTARA Logo" className="footer-logo-img" />
-            <span className="footer-brand">SEVASTARA</span>
+            <div className="footer-logo-text">
+              <span className="footer-brand">SEVASTARA</span>
+              <span className="footer-tagline">Safe &amp; Smart Social Circle</span>
+            </div>
           </div>
           <p className="footer-desc">
             Sebuah wadah kepedulian sosial SDGs yang berfokus pada pencegahan kenakalan remaja, edukasi pergaulan bebas, dan penyediaan ruang aman bagi remaja Indonesia.
           </p>
           <div className="sdg-badges">
-            <span className="sdg-badge goal-3">SDG 3: Sehat & Sejahtera</span>
-            <span className="sdg-badge goal-16">SDG 16: Perdamaian & Keadilan</span>
+            <span className="sdg-badge goal-3">SDG 3: Sehat &amp; Sejahtera</span>
+            <span className="sdg-badge goal-4">SDG 4: Pendidikan Berkualitas</span>
+            <span className="sdg-badge goal-10">SDG 10: Kurangi Kesenjangan</span>
+            <span className="sdg-badge goal-16">SDG 16: Perdamaian &amp; Keadilan</span>
           </div>
         </div>
 

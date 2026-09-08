@@ -20,7 +20,7 @@ export default function Navbar({ activePage, setActivePage, isFirebase }) {
     { id: 'beranda', label: 'Beranda', icon: Home },
     { id: 'tentang', label: 'Tentang Kami', icon: Info },
     { id: 'edukasi', label: 'Edukasi', icon: BookOpen },
-    { id: 'forum', label: 'Forum Anonim', icon: MessageSquare },
+    { id: 'forum', label: 'Ruang Cerita', icon: MessageSquare },
     { id: 'tanya-jawab', label: 'Tanya Jawab', icon: HelpCircle },
     { id: 'webinar', label: 'Webinar', icon: Calendar },
     { id: 'solusi', label: 'Solusi', icon: HeartHandshake },
@@ -42,7 +42,7 @@ export default function Navbar({ activePage, setActivePage, isFirebase }) {
             <img src={logoImg} alt="SEVASTARA Logo" className="nav-logo-img" />
             <div className="logo-text">
               <span className="logo-brand">SEVASTARA</span>
-              <span className="logo-tagline font-heading">SDGs Remaja</span>
+              <span className="logo-tagline font-heading">Safe &amp; Smart Social Circle</span>
             </div>
           </div>
 

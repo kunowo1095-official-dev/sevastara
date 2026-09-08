@@ -4,9 +4,15 @@ import {
   Award,
   Users,
   ShieldCheck,
-  Star
+  Star,
+  Globe2
 } from 'lucide-react';
 import logoImg from '../assets/logo.jpeg';
+import radithyaImg from '../assets/team/radithya.jpeg';
+import sahelImg from '../assets/team/sahel.jpeg';
+import kayyisahImg from '../assets/team/kayyisah.jpeg';
+import rafqaImg from '../assets/team/rafqa.jpeg';
+import mirzaImg from '../assets/team/mirza.jpeg';
 
 const InstagramIcon = ({ size = 16, className = "" }) => (
   <svg 
@@ -30,8 +36,9 @@ const InstagramIcon = ({ size = 16, className = "" }) => (
 export default function Tentang() {
   const leader = {
     name: "Radithya Harssya Arkananta",
-    role: "Ketua Tim & Koodinator Proyek",
+    role: "Ketua Tim & Koordinator Proyek",
     ig: "radityahrssya",
+    photo: radithyaImg,
     desc: "Memimpin perencanaan, koordinasi tim, dan perumusan strategi SDGs SEVASTARA untuk penanganan kenakalan remaja.",
     gradient: "linear-gradient(135deg, #2563eb, #3b82f6)"
   };
@@ -41,6 +48,7 @@ export default function Tentang() {
       name: "Sahel Azhaire Arkey",
       role: "Hubungan Masyarakat & Konten",
       ig: "wav2elth",
+      photo: sahelImg,
       desc: "Bertanggung jawab atas penyusunan narasi edukasi, pengelolaan webinar, serta penyuluhan materi sosial.",
       gradient: "linear-gradient(135deg, #06b6d4, #0891b2)"
     },
@@ -48,6 +56,7 @@ export default function Tentang() {
       name: "Kayyisah Nacita Suryaman",
       role: "Riset Psikologi & Konselor",
       ig: "kyshnacita",
+      photo: kayyisahImg,
       desc: "Menyusun kajian teoretis dampak kenakalan remaja dan mendampingi penyusunan jawaban tanya-jawab.",
       gradient: "linear-gradient(135deg, #ec4899, #db2777)"
     },
@@ -55,6 +64,7 @@ export default function Tentang() {
       name: "Rafqa Abyan Al Ghifari",
       role: "Pengembang Web & Teknologi",
       ig: "rafqa_abyanalghifari",
+      photo: rafqaImg,
       desc: "Merancang arsitektur sistem, integrasi Firebase database, dan memastikan responsivitas website.",
       gradient: "linear-gradient(135deg, #10b981, #059669)"
     },
@@ -62,6 +72,7 @@ export default function Tentang() {
       name: "Mirza Azora Tama",
       role: "Desain UI/UX & Kreatif",
       ig: "mirjajora",
+      photo: mirzaImg,
       desc: "Menyusun estetika visual, palet warna, ilustrasi logo, serta memastikan navigasi terasa ramah bagi remaja.",
       gradient: "linear-gradient(135deg, #8b5cf6, #7c3aed)"
     }
@@ -165,6 +176,45 @@ export default function Tentang() {
         </div>
       </section>
 
+      {/* SDGs Pillar Section */}
+      <section className="sdg-pillars-section section-padding bg-gradient-soft">
+        <div className="container">
+          <div className="section-title-wrapper text-center">
+            <span className="section-mini-tag">Komitmen Global</span>
+            <h2 className="section-title">Pilar SDGs SEVASTARA</h2>
+            <p className="section-subtitle">
+              Empat pilar utama Tujuan Pembangunan Berkelanjutan (SDGs) yang menjadi fondasi dan arah gerak gerakan SEVASTARA.
+            </p>
+          </div>
+
+          <div className="sdg-pillars-grid">
+            <div className="sdg-pillar-card sdg-card-3 hover-lift">
+              <div className="sdg-pillar-badge">SDG 3</div>
+              <h4>Kehidupan Sehat &amp; Sejahtera</h4>
+              <p>Menguatkan kesehatan mental remaja, menekan depresi dan stres, serta mencegah penyalahgunaan zat adiktif, narkoba, dan perilaku seks bebas berisiko.</p>
+            </div>
+
+            <div className="sdg-pillar-card sdg-card-4 hover-lift">
+              <div className="sdg-pillar-badge">SDG 4</div>
+              <h4>Pendidikan Berkualitas</h4>
+              <p>Menyajikan edukasi karakter, literasi emosional, dan panduan sosial yang mudah diakses dan dipahami secara gratis oleh seluruh remaja tanpa terkecuali.</p>
+            </div>
+
+            <div className="sdg-pillar-card sdg-card-10 hover-lift">
+              <div className="sdg-pillar-badge">SDG 10</div>
+              <h4>Berkurangnya Kesenjangan</h4>
+              <p>Menciptakan ruang aman yang setara bagi semua kalangan remaja untuk didengar tanpa diskriminasi, stigma, ataupun pengucilan sosial.</p>
+            </div>
+
+            <div className="sdg-pillar-card sdg-card-16 hover-lift">
+              <div className="sdg-pillar-badge">SDG 16</div>
+              <h4>Perdamaian &amp; Keadilan</h4>
+              <p>Mencegah kekerasan remaja, tawuran pelajar, bullying, dan kenakalan jalanan dengan mengalihkan energi generasi muda ke ruang berekspresi yang positif dan tertib.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Team profiles section */}
       <section className="team-profiles-section section-padding">
         <div className="container">
@@ -177,8 +227,8 @@ export default function Tentang() {
           {/* Ketua Profile */}
           <div className="leader-profile-wrapper animate-fade-in-up">
             <div className="leader-profile-card">
-              <div className="leader-avatar-block" style={{ background: leader.gradient }}>
-                <span className="avatar-initials">{leader.name.split(' ').map(n => n[0]).join('')}</span>
+              <div className="leader-avatar-block">
+                <img src={leader.photo} alt={leader.name} className="leader-photo-img" />
               </div>
               <div className="leader-info-block">
                 <div className="leader-badge-tag"><Award size={12} /> KETUA TIM</div>
@@ -202,8 +252,8 @@ export default function Tentang() {
           <div className="members-profiles-grid">
             {members.map((m, idx) => (
               <div key={idx} className="member-profile-card hover-lift animate-fade-in-up">
-                <div className="member-avatar-block" style={{ background: m.gradient }}>
-                  <span className="avatar-initials">{m.name.split(' ').map(n => n[0]).join('')}</span>
+                <div className="member-avatar-block">
+                  <img src={m.photo} alt={m.name} className="member-photo-img" />
                 </div>
                 <div className="member-info-block">
                   <h4>{m.name}</h4>

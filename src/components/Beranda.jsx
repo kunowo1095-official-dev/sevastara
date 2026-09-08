@@ -42,7 +42,7 @@ export default function Beranda({ setActivePage }) {
                 onClick={() => handleNavClick('forum')} 
                 className="btn btn-primary btn-lg"
               >
-                <span>Bagikan Cerita Anonim</span>
+                <span>Buka Ruang Cerita</span>
                 <ArrowRight size={18} />
               </button>
               
@@ -67,8 +67,8 @@ export default function Beranda({ setActivePage }) {
               </div>
               <div className="stat-divider"></div>
               <div className="stat-item">
-                <span className="stat-number">SDG 3 & 16</span>
-                <span className="stat-label">Fokus Utama</span>
+                <span className="stat-number">SDGs 3, 4, 10, 16</span>
+                <span className="stat-label">Pilar Pembangunan</span>
               </div>
             </div>
           </div>
@@ -141,10 +141,11 @@ export default function Beranda({ setActivePage }) {
       </section>
 
       {/* Feature Navigation Cards Section */}
-      <section className="features-nav-section section-padding bg-gradient-soft">
+      <section className="features-section section-padding bg-gradient-soft">
         <div className="container">
           <div className="section-title-wrapper text-center">
-            <h2 className="section-title">Layanan & Fitur Kami</h2>
+            <span className="section-mini-tag">Layanan Kami</span>
+            <h2 className="section-title">Kenapa SEVASTARA?</h2>
             <p className="section-subtitle">Akses berbagai bantuan dan informasi pendukung sosial SDGs secara gratis.</p>
           </div>
 
@@ -159,9 +160,9 @@ export default function Beranda({ setActivePage }) {
 
             <div className="feature-card hover-lift" onClick={() => handleNavClick('forum')}>
               <div className="feature-icon bg-purple-tint"><MessageSquare size={24} /></div>
-              <h4>Forum Curhat Anonim</h4>
+              <h4>Ruang Cerita</h4>
               <p>Ruang aman untuk membagikan keluh kesah, tekanan teman sebaya, dan masalah keluarga tanpa takut dihakimi.</p>
-              <span className="feature-card-cta">Masuk Forum <ArrowRight size={14} /></span>
+              <span className="feature-card-cta">Masuk Ruang Cerita <ArrowRight size={14} /></span>
             </div>
 
             <div className="feature-card hover-lift" onClick={() => handleNavClick('tanya-jawab')}>
@@ -189,7 +190,7 @@ export default function Beranda({ setActivePage }) {
             <div className="sdg-mini-tag">SDGs TARGET 2030</div>
             <h2>Mendukung Pembangunan Berkelanjutan (SDGs)</h2>
             <p>
-              SEVASTARA berkomitmen penuh mensukseskan <strong>SDG 3 (Kesehatan yang Baik dan Kesejahteraan)</strong> melalui penguatan kesehatan mental remaja, serta <strong>SDG 16 (Perdamaian, Keadilan, dan Kelembagaan yang Tangguh)</strong> dengan menekan angka kekerasan, tawuran, dan kenakalan remaja di masyarakat.
+              SEVASTARA berkomitmen penuh mensukseskan 4 pilar Tujuan Pembangunan Berkelanjutan: <strong>SDG 3 (Kesehatan &amp; Kesejahteraan)</strong>, <strong>SDG 4 (Pendidikan Berkualitas)</strong>, <strong>SDG 10 (Berkurangnya Kesenjangan)</strong>, dan <strong>SDG 16 (Perdamaian, Keadilan, &amp; Kelembagaan Tangguh)</strong> guna mewujudkan generasi muda yang berkarakter kuat, cerdas, dan terlindungi.
             </p>
           </div>
           <div className="sdg-banner-cta">

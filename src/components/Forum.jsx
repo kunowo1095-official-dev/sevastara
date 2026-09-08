@@ -162,8 +162,8 @@ export default function Forum() {
     <div className="page-wrapper animate-fade-in">
       <header className="page-header-banner">
         <div className="container">
-          <h1 className="page-title">Forum Diskusi Anonim</h1>
-          <p className="page-subtitle">Bagikan ceritamu tanpa rasa takut. Suaramu penting, identitasmu tetap rahasia.</p>
+          <h1 className="page-title">Ruang Cerita</h1>
+          <p className="page-subtitle">Bagikan ceritamu tanpa rasa takut. Suaramu penting, identitasmu tetap rahasia di Ruang Cerita.</p>
         </div>
       </header>
 
@@ -174,18 +174,18 @@ export default function Forum() {
           <div className="safety-badge-banner">
             <Lock className="lock-icon" size={24} />
             <div className="safety-badge-text">
-              <h4>Jaminan Keamanan Anonim</h4>
-              <p>Platform SEVASTARA didesain khusus agar Anda tidak perlu login menggunakan nama asli. Email, nomor telepon, dan data pribadi Anda tidak dicatat di postingan forum ini. Nama samaran (pseudonim) dapat dibuat bebas oleh Anda.</p>
+              <h4>Jaminan Ruang Cerita Aman & Anonim</h4>
+              <p>Platform SEVASTARA didesain khusus agar Anda dapat bercerita dengan nyaman di Ruang Cerita tanpa perlu login menggunakan nama asli. Email, nomor telepon, dan data pribadi Anda tidak dicatat di postingan ini. Nama samaran (pseudonim) dapat dibuat bebas oleh Anda.</p>
             </div>
           </div>
 
           <div className="forum-action-bar">
-            <h3>Diskusi Remaja Terkini</h3>
+            <h3>Cerita Remaja Terkini</h3>
             <button 
               className={`btn ${showAddForm ? 'btn-secondary' : 'btn-primary'}`}
               onClick={() => setShowAddForm(!showAddForm)}
             >
-              {showAddForm ? 'Batal Curhat' : 'Ceritakan Kisahmu'}
+              {showAddForm ? 'Batal Menulis' : 'Tulis Cerita'}
               {!showAddForm && <PlusCircle size={18} style={{ marginLeft: '8px' }} />}
             </button>
           </div>
@@ -193,7 +193,7 @@ export default function Forum() {
           {/* New Post Form */}
           {showAddForm && (
             <div className="form-card-container animate-fade-in-up">
-              <h4>Mulai Cerita Baru (Anonim)</h4>
+              <h4>Bagikan Kisahmu di Ruang Cerita (Anonim)</h4>
               
               {errorMsg && (
                 <div className="alert-box alert-error">
@@ -226,10 +226,10 @@ export default function Forum() {
                 </div>
 
                 <div className="form-group">
-                  <label>Isi Cerita Lengkap <span className="req">*</span></label>
+                  <label>Isi Cerita / Keluh Kesah <span className="req">*</span></label>
                   <textarea 
-                    rows="5"
-                    placeholder="Tuliskan keluh kesahmu di sini dengan bahasa yang sopan. Kamu bisa bercerita tentang peer pressure, keluarga, sekolah, dll..."
+                    rows={4}
+                    placeholder="Ceritakan dengan bebas apa yang kamu rasakan, tidak ada yang menghakimimu di sini..."
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
                     required
@@ -238,17 +238,17 @@ export default function Forum() {
 
                 <div className="form-group-row">
                   <div className="form-group flex-2">
-                    <label>Nama Samaran / Pseudonim <span className="optional">(Opsional)</span></label>
+                    <label>Nama Samaran (Opsional)</label>
                     <input 
                       type="text" 
-                      placeholder="Contoh: BintangHarapan (Kosongkan jika ingin sebagai 'Anonim')"
+                      placeholder="Contoh: Remaja Tangguh (Default: Anonim)"
                       value={pseudonym}
                       onChange={(e) => setPseudonym(e.target.value)}
                     />
                   </div>
-                  <div className="form-submit-cell">
-                    <button type="submit" className="btn btn-primary btn-full-width">
-                      <span>Post Cerita Secara Anonim</span>
+                  <div className="form-group flex-1 form-submit-col">
+                    <button type="submit" className="btn btn-primary btn-block">
+                      <span>Kirim ke Ruang Cerita</span>
                       <Send size={16} />
                     </button>
                   </div>
@@ -268,13 +268,13 @@ export default function Forum() {
           {loading ? (
             <div className="loading-state-container">
               <RefreshCw className="animate-spin text-primary" size={32} />
-              <p>Memuat diskusi forum...</p>
+              <p>Memuat Ruang Cerita...</p>
             </div>
           ) : posts.length === 0 ? (
             <div className="empty-state-container bg-card">
               <MessageSquare size={48} className="text-muted" />
-              <h4>Belum Ada Diskusi</h4>
-              <p>Jadilah yang pertama untuk berbagi cerita secara anonim hari ini.</p>
+              <h4>Belum Ada Cerita</h4>
+              <p>Jadilah yang pertama untuk berbagi cerita secara anonim hari ini di Ruang Cerita.</p>
             </div>
           ) : (
             <div className="forum-posts-list">

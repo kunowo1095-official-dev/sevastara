@@ -356,7 +356,8 @@ export default function AdminPanel() {
             <div className="login-logo-header">
               <img src={logoImg} alt="SEVASTARA Logo" className="login-logo-img" />
               <h3>SEVASTARA</h3>
-              <span>Panel Kontrol Admin</span>
+              <span className="login-logo-tagline font-heading">Safe &amp; Smart Social Circle</span>
+              <span className="login-logo-sub">Panel Kontrol Admin</span>
             </div>
 
             {loginError && (
@@ -436,7 +437,7 @@ export default function AdminPanel() {
           {/* Quick Metrics Summary Cards */}
           <div className="admin-metrics-grid">
             <div className="metric-card bg-card border-left-primary">
-              <span className="metric-title">Postingan Forum</span>
+              <span className="metric-title">Postingan Ruang Cerita</span>
               <span className="metric-value">{forumPosts.length}</span>
               <span className="metric-desc">Cerita anonim remaja</span>
             </div>
@@ -468,7 +469,7 @@ export default function AdminPanel() {
                 className={`admin-tab-btn ${activeTab === 'forum' ? 'active' : ''}`}
               >
                 <MessageSquare size={18} />
-                <span>Kelola Forum Anonim</span>
+                <span>Kelola Ruang Cerita</span>
               </button>
               <button 
                 onClick={() => { setActiveTab('pertanyaan'); setActionSuccess(''); }}
@@ -482,41 +483,41 @@ export default function AdminPanel() {
                 className={`admin-tab-btn ${activeTab === 'webinar' ? 'active' : ''}`}
               >
                 <Calendar size={18} />
-                <span>Kelola Webinar</span>
+                <span>Manajemen Webinar</span>
               </button>
               <button 
                 onClick={() => { setActiveTab('edukasi'); setActionSuccess(''); }}
                 className={`admin-tab-btn ${activeTab === 'edukasi' ? 'active' : ''}`}
               >
-                <BookOpen size={18} />
+                <FileText size={18} />
                 <span>Konten Edukasi</span>
               </button>
               <button 
                 onClick={() => { setActiveTab('sistem'); setActionSuccess(''); }}
                 className={`admin-tab-btn ${activeTab === 'sistem' ? 'active' : ''}`}
               >
-                <Activity size={18} />
-                <span>Pengaturan Sistem</span>
+                <Lock size={18} />
+                <span>Sistem &amp; Kredensial</span>
               </button>
             </aside>
 
             {/* Dashboard Content Panel */}
-            <main className="admin-content-panel bg-card">
+            <main className="admin-main-stage">
               {loadingData ? (
-                <div className="loading-state-container">
+                <div className="admin-loading-container">
                   <RefreshCw className="animate-spin text-primary" size={32} />
-                  <p>Sinkronisasi data...</p>
+                  <p>Menghubungkan ke database cloud...</p>
                 </div>
               ) : (
                 <>
-                  {/* --- TAB 1: MANAGE FORUM --- */}
+                  {/* --- TAB 1: MANAGE RUANG CERITA --- */}
                   {activeTab === 'forum' && (
                     <div className="admin-tab-content">
-                      <h3 className="admin-panel-title">Moderasi Forum Anonim</h3>
-                      <p className="admin-panel-subtitle">Hapus postingan yang berisi kata kotor, spam iklan, atau perundungan personal.</p>
+                      <h3 className="admin-panel-title">Moderasi Ruang Cerita</h3>
+                      <p className="admin-panel-subtitle">Hapus postingan cerita yang melanggar norma, spam iklan, atau perundungan personal.</p>
                       
                       {forumPosts.length === 0 ? (
-                        <p className="no-data-text">Belum ada postingan forum.</p>
+                        <p className="no-data-text">Belum ada postingan di Ruang Cerita.</p>
                       ) : (
                         <div className="admin-table-wrapper">
                           <table className="admin-table">
